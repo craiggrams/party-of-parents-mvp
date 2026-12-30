@@ -1,4 +1,10 @@
+'use client'
+
+import { useState } from 'react'
+
 export default function HomePage() {
+  const [open, setOpen] = useState(false)
+
   return (
     <div className="min-h-screen bg-white">
       <header className="border-b bg-white sticky top-0 z-10">
@@ -10,14 +16,42 @@ export default function HomePage() {
             </picture>
             <span className="font-bold text-xl text-blue-900 hidden sm:inline">Party of Parents</span>
           </div>
-          <nav className="flex gap-5 text-sm font-medium items-center">
+
+          {/* Desktop nav */}
+          <nav className="hidden md:flex gap-5 text-sm font-medium items-center">
             <a href="/" className="text-blue-900">Home</a>
             <a href="/groups" className="text-gray-700 hover:text-blue-900">Groups</a>
             <a href="/civic" className="text-gray-700 hover:text-blue-900">Civic Intelligence</a>
             <a href="/events" className="text-gray-700 hover:text-blue-900">Events</a>
             <a href="/login" className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700">Sign In</a>
           </nav>
+
+          {/* Mobile hamburger */}
+          <button
+            onClick={() => setOpen(!open)}
+            className="md:hidden p-2 rounded-lg hover:bg-gray-100"
+            aria-label="Menu"
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              {open ? (
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              ) : (
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              )}
+            </svg>
+          </button>
         </div>
+
+        {/* Mobile menu */}
+        {open && (
+          <nav className="md:hidden border-t bg-white px-4 py-3 space-y-2">
+            <a href="/" className="block py-2 text-blue-900 font-medium">Home</a>
+            <a href="/groups" className="block py-2 text-gray-700">Groups</a>
+            <a href="/civic" className="block py-2 text-gray-700">Civic Intelligence</a>
+            <a href="/events" className="block py-2 text-gray-700">Events</a>
+            <a href="/login" className="block mt-2 text-center bg-red-600 text-white py-2 rounded-lg">Sign In</a>
+          </nav>
+        )}
       </header>
 
       <section className="bg-gradient-to-b from-blue-50 to-white border-b">
