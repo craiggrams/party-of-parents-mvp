@@ -50,16 +50,16 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="max-w-md w-full bg-white p-8 rounded-xl shadow">
-        <div className="flex justify-center mb-6">
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-8">
+      <div className="max-w-md w-full bg-white p-6 sm:p-8 rounded-xl shadow">
+        <div className="flex justify-center mb-5 sm:mb-6">
           <picture>
             <source srcSet="/logo-shield.webp" type="image/webp" />
-            <img src="/logo-shield.png" alt="Party of Parents" className="h-16" />
+            <img src="/logo-shield.png" alt="Party of Parents" className="h-14 sm:h-16" />
           </picture>
         </div>
-        <h1 className="text-2xl font-bold text-center text-blue-900 mb-2">Sign in to Party of Parents</h1>
-        <p className="text-center text-gray-600 mb-6">We’ll email you a magic link</p>
+        <h1 className="text-xl sm:text-2xl font-bold text-center text-blue-900 mb-2">Sign in to Party of Parents</h1>
+        <p className="text-center text-gray-600 text-sm sm:text-base mb-5 sm:mb-6">We’ll email you a magic link</p>
 
         <form onSubmit={handleLogin} className="space-y-4">
           <input
@@ -68,7 +68,7 @@ export default function LoginPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-base"
           />
           <button
             type="submit"
@@ -79,7 +79,7 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="relative my-6">
+        <div className="relative my-5 sm:my-6">
           <div className="absolute inset-0 flex items-center">
             <div className="w-full border-t border-gray-200" />
           </div>
