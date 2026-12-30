@@ -9,7 +9,7 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  title: 'Party of Parents',
+  title: 'Party of Parents v0.1.1',
   description: 'Empowered Parents. Stronger Communities. Better Future.',
 }
 
