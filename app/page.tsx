@@ -4,7 +4,7 @@ export default function HomePage() {
       <header className="border-b">
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img src="/logo.png" alt="Party of Parents" className="h-12" />
+            <img src="/logo-shield.png" alt="Party of Parents" className="h-12" />
             <span className="font-bold text-xl text-blue-900">Party of Parents</span>
           </div>
           <nav className="flex gap-6 text-sm font-medium items-center">
