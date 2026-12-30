@@ -33,7 +33,10 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
       <div className="max-w-md w-full bg-white p-8 rounded-xl shadow">
         <div className="flex justify-center mb-6">
-          <img src="/logo.png" alt="Party of Parents" className="h-16" />
+          <picture>
+            <source srcSet="/logo-shield.webp" type="image/webp" />
+            <img src="/logo-shield.png" alt="Party of Parents" className="h-16" />
+          </picture>
         </div>
         <h1 className="text-2xl font-bold text-center text-blue-900 mb-2">Sign in to Party of Parents</h1>
         <p className="text-center text-gray-600 mb-6">We’ll email you a magic link</p>

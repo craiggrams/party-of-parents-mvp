@@ -20,7 +20,10 @@ export default async function ProfilePage() {
       <header className="bg-white border-b">
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img src="/logo.png" alt="Party of Parents" className="h-10" />
+            <picture>
+              <source srcSet="/logo-shield.webp" type="image/webp" />
+              <img src="/logo-shield.png" alt="Party of Parents" className="h-10" />
+            </picture>
             <span className="font-bold text-blue-900">My Profile</span>
           </div>
           <form action="/auth/signout" method="post">
