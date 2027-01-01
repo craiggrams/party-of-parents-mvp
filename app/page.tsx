@@ -87,7 +87,7 @@ export default function HomePage() {
       <footer className="border-t mt-8 sm:mt-12">
         <div className="max-w-7xl mx-auto px-4 py-5 sm:py-6 flex items-center justify-between text-sm text-gray-500">
           <div className="flex items-center gap-2">
-            <img src="/logo-sm.png" alt="" className="h-6" />
+            <img src="/logo-sm.png" alt="Party of Parents logo" className="h-6" />
             <span>Party of Parents</span>
           </div>
           <span>v0.1.1</span>
