@@ -2,6 +2,15 @@
 
 import { useState } from 'react'
 
+const resources = [
+  { title: 'School Board Meeting Guide', desc: 'How to prepare, speak, and follow up at local meetings.', tag: 'Advocacy' },
+  { title: 'IEP Preparation Checklist', desc: 'Steps to get ready for Individualized Education Program meetings.', tag: 'Education' },
+  { title: 'Understanding Campaign Finance', desc: 'A parent-friendly overview of FEC data and local contributions.', tag: 'Civic' },
+  { title: 'PTA Volunteer Roles', desc: 'Common positions and how to get involved at your school.', tag: 'Community' },
+  { title: 'Reading Support at Home', desc: 'Simple activities to help elementary students build literacy.', tag: 'Education' },
+  { title: 'Local Election Calendar', desc: 'Key dates for school board and municipal elections.', tag: 'Civic' },
+]
+
 export default function ResourcesPage() {
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -38,10 +47,20 @@ export default function ResourcesPage() {
         )}
       </header>
 
-      <main className="max-w-4xl mx-auto px-4 py-12 text-center">
+      <main className="max-w-4xl mx-auto px-4 py-8">
         <h1 className="text-2xl font-bold text-gray-900 mb-2">Resources</h1>
         <p className="text-gray-600 mb-6">Guides, toolkits, and information for parents and educators.</p>
-        <p className="text-sm text-gray-400">Coming soon</p>
+
+        <div className="grid sm:grid-cols-2 gap-4">
+          {resources.map((r) => (
+            <div key={r.title} className="bg-white rounded-xl border p-4">
+              <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded">{r.tag}</span>
+              <h2 className="font-semibold mt-2">{r.title}</h2>
+              <p className="text-sm text-gray-600 mt-1">{r.desc}</p>
+              <button className="mt-3 text-sm text-blue-600 hover:underline">View resource</button>
+            </div>
+          ))}
+        </div>
       </main>
     </div>
   )
