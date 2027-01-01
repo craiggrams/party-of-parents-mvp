@@ -1,19 +1,48 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
+
+const currentUser = {
+  role: 'Parent',
+  loc: 'Miami, FL',
+  connections: ['Amanda Rodriguez', 'David Anderson'],
+}
 
 const people = [
-  { name: 'Jessica Lee', role: 'Parent', loc: 'Seattle, WA', mutual: 'Amanda R.' },
-  { name: 'David Anderson', role: 'Parent', loc: 'Denver, CO', mutual: 'Chris P.' },
-  { name: 'Priya Patel', role: 'Educator', loc: 'Chicago, IL', mutual: 'Lauren T.' },
-  { name: 'Sarah Mitchell', role: 'Parent', loc: 'Portland, OR', mutual: 'Mike T.' },
-  { name: 'James Wilson', role: 'School Board Member', loc: 'Denver, CO', mutual: 'Lisa C.' },
-  { name: 'Amanda Rodriguez', role: 'Parent', loc: 'Miami, FL', mutual: 'David P.' },
+  { name: 'Jessica Lee', role: 'Parent', loc: 'Seattle, WA', mutuals: ['Amanda R.'] },
+  { name: 'David Anderson', role: 'Parent', loc: 'Denver, CO', mutuals: ['Chris P.', 'Amanda Rodriguez'] },
+  { name: 'Priya Patel', role: 'Educator', loc: 'Chicago, IL', mutuals: ['Lauren T.'] },
+  { name: 'Sarah Mitchell', role: 'Parent', loc: 'Portland, OR', mutuals: ['Mike T.'] },
+  { name: 'James Wilson', role: 'School Board Member', loc: 'Denver, CO', mutuals: ['Lisa C.', 'David Anderson'] },
+  { name: 'Amanda Rodriguez', role: 'Parent', loc: 'Miami, FL', mutuals: ['David P.'] },
 ]
+
+function hybridScore(person: typeof people[number]) {
+  let content = 0
+  let collab = 0
+
+  if (person.role === currentUser.role) content += 3
+  if (person.loc === currentUser.loc) content += 5
+
+  const sharedMutuals = person.mutuals.filter((m) =>
+    currentUser.connections.some((c) => m.includes(c.split(' ')[0]) || c.includes(m.split(' ')[0]))
+  )
+  collab += sharedMutuals.length * 4
+
+  return { total: content + collab, content, collab }
+}
 
 export default function NetworkPage() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [connected, setConnected] = useState<Record<string, boolean>>({})
+
+  const ranked = useMemo(
+    () =>
+      people
+        .map((p) => ({ ...p, score: hybridScore(p) }))
+        .sort((a, b) => b.score.total - a.score.total),
+    []
+  )
 
   const toggle = (name: string) => setConnected((p) => ({ ...p, [name]: !p[name] }))
 
@@ -52,10 +81,10 @@ export default function NetworkPage() {
 
       <main className="max-w-4xl mx-auto px-4 py-8">
         <h1 className="text-2xl font-bold text-gray-900 mb-2">My Network</h1>
-        <p className="text-gray-600 mb-6">Find and connect with other parents and educators.</p>
+        <p className="text-gray-600 mb-6">Ranked by hybrid score (content + mutual connections).</p>
 
         <div className="grid sm:grid-cols-2 gap-4">
-          {people.map((p) => (
+          {ranked.map((p) => (
             <div key={p.name} className="bg-white rounded-xl border p-4 flex items-center gap-3">
               <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
                 <span className="text-blue-700 font-semibold">{p.name[0]}</span>
@@ -63,7 +92,9 @@ export default function NetworkPage() {
               <div className="flex-1 min-w-0">
                 <p className="font-medium truncate">{p.name}</p>
                 <p className="text-sm text-gray-500 truncate">{p.role} · {p.loc}</p>
-                <p className="text-xs text-gray-400">Mutual: {p.mutual}</p>
+                <p className="text-xs text-gray-400">
+                  Score {p.score.total} · content {p.score.content} · collab {p.score.collab}
+                </p>
               </div>
               <button
                 onClick={() => toggle(p.name)}
