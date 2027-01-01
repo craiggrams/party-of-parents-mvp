@@ -1,0 +1,31 @@
+name: Staging Smoke Tests
+
+on:
+  deployment_status:
+
+jobs:
+  smoke-test:
+    if: github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run smoke tests
+        run: |
+          BASE_URL="${{ github.event.deployment_status.environment_url }}"
+          echo "Testing $BASE_URL"
+          
+          check() {
+            local path="$1"
+            local status=$(curl -s -o /dev/null -w "%{http_code}" "$BASE_URL$path")
+            if [ "$status" = "200" ]; then
+              echo "PASS $path"
+            else
+              echo "FAIL $path ($status)"
+              exit 1
+            fi
+          }
+          
+          check "/"
+          check "/login"
+          check "/feed"
+          check "/groups"
+          check "/api/health"
