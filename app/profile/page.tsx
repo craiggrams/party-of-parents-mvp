@@ -1,33 +1,114 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { createClient } from '@/lib/supabase/client'
 
-const defaultProfile = {
-  name: 'Jennifer Martinez',
-  headline: 'Parent Advocate | School Board Volunteer | Civic Educator',
-  location: 'Austin, Texas Area',
-  connections: '500+',
-  about: 'Parent advocate and civic educator passionate about ensuring every child has access to excellent, equitable public education and safe, supportive communities. I work alongside parents, educators, and local leaders to amplify family voices in policy and decision-making.',
-  skills: ['Parent Advocacy', 'Civic Engagement', 'Community Leadership'],
-  interests: ['Family & Education', 'Public Policy', 'Community Building', 'Youth Development'],
-  experience: [
-    { title: 'Parent Advocate', org: 'Party of Parents', years: '2021 – Present · 3 yrs 4 mos', desc: 'Advocate for family-centered policies and parent engagement in education and community planning.' },
-    { title: 'School Board Volunteer', org: 'Oakwood Independent School District', years: '2019 – Present · 5 yrs 4 mos', desc: 'Serve on district committees focused on family involvement, student success, and transparent communication.' },
-  ],
-  education: [
-    { school: 'The University of Texas at Austin', degree: 'B.A. in Political Science', years: '2006 – 2010' },
-  ],
+type Profile = {
+  name: string
+  headline: string
+  location: string
+  about: string
+  skills: string[]
+  interests: string[]
+}
+
+const empty: Profile = {
+  name: '',
+  headline: '',
+  location: '',
+  about: '',
+  skills: [],
+  interests: [],
 }
 
 export default function ProfilePage() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [editing, setEditing] = useState(false)
-  const [profile, setProfile] = useState(defaultProfile)
-  const [form, setForm] = useState(defaultProfile)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [userId, setUserId] = useState<string | null>(null)
+  const [profile, setProfile] = useState<Profile>(empty)
+  const [form, setForm] = useState<Profile>(empty)
+  const [error, setError] = useState<string | null>(null)
 
-  const save = () => {
-    setProfile(form)
-    setEditing(false)
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const supabase = createClient()
+        const { data: { user } } = await supabase.auth.getUser()
+        if (!user) {
+          window.location.href = '/login'
+          return
+        }
+        setUserId(user.id)
+
+        const { data } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', user.id)
+          .single()
+
+        if (data) {
+          const p: Profile = {
+            name: data.full_name || '',
+            headline: data.headline || '',
+            location: data.location || '',
+            about: data.about || '',
+            skills: data.skills || [],
+            interests: data.interests || [],
+          }
+          setProfile(p)
+          setForm(p)
+        }
+      } catch (e) {
+        setError('Could not load profile')
+      } finally {
+        setLoading(false)
+      }
+    }
+    load()
+  }, [])
+
+  const save = async () => {
+    if (!userId) return
+    setSaving(true)
+    setError(null)
+    try {
+      const supabase = createClient()
+      const { error: err } = await supabase
+        .from('profiles')
+        .upsert({
+          id: userId,
+          full_name: form.name,
+          headline: form.headline,
+          location: form.location,
+          about: form.about,
+          skills: form.skills,
+          interests: form.interests,
+          updated_at: new Date().toISOString(),
+        })
+
+      if (err) throw err
+      setProfile(form)
+      setEditing(false)
+    } catch (e) {
+      setError('Could not save profile')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const updateList = (field: 'skills' | 'interests', value: string) => {
+    const items = value.split(',').map((s) => s.trim()).filter(Boolean)
+    setForm({ ...form, [field]: items })
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <p className="text-gray-500">Loading profile...</p>
+      </div>
+    )
   }
 
   return (
@@ -41,8 +122,6 @@ export default function ProfilePage() {
             <a href="/feed" className="text-gray-600 hover:text-blue-900">Home</a>
             <a href="/network" className="text-gray-600 hover:text-blue-900">My Network</a>
             <a href="/groups" className="text-gray-600 hover:text-blue-900">Groups</a>
-            <a href="/resources" className="text-gray-600 hover:text-blue-900">Resources</a>
-            <a href="/events" className="text-gray-600 hover:text-blue-900">Events</a>
             <a href="/profile" className="text-blue-600 font-medium border-b-2 border-blue-600 pb-1">My Page</a>
           </nav>
           <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden p-2" aria-label="Menu">
@@ -52,16 +131,14 @@ export default function ProfilePage() {
         {menuOpen && (
           <nav aria-label="Mobile" className="md:hidden border-t bg-white px-4 py-2 space-y-1">
             <a href="/feed" className="block py-2 text-gray-700">Home</a>
-            <a href="/network" className="block py-2 text-gray-700">My Network</a>
-            <a href="/groups" className="block py-2 text-gray-700">Groups</a>
-            <a href="/resources" className="block py-2 text-gray-700">Resources</a>
-            <a href="/events" className="block py-2 text-gray-700">Events</a>
             <a href="/profile" className="block py-2 text-blue-600 font-medium">My Page</a>
           </nav>
         )}
       </header>
 
       <div className="max-w-5xl mx-auto px-4 py-6">
+        {error && <p className="text-red-600 text-sm mb-4">{error}</p>}
+
         {editing ? (
           <div className="bg-white rounded-xl border p-6 space-y-4">
             <h2 className="text-xl font-bold">Edit Profile</h2>
@@ -81,8 +158,18 @@ export default function ProfilePage() {
               <label className="block text-sm font-medium mb-1">About</label>
               <textarea value={form.about} onChange={(e) => setForm({ ...form, about: e.target.value })} rows={4} className="w-full border rounded-lg px-3 py-2 text-sm" />
             </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Skills (comma-separated)</label>
+              <input value={form.skills.join(', ')} onChange={(e) => updateList('skills', e.target.value)} className="w-full border rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Interests (comma-separated)</label>
+              <input value={form.interests.join(', ')} onChange={(e) => updateList('interests', e.target.value)} className="w-full border rounded-lg px-3 py-2 text-sm" />
+            </div>
             <div className="flex gap-2">
-              <button onClick={save} className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium">Save</button>
+              <button onClick={save} disabled={saving} className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50">
+                {saving ? 'Saving...' : 'Save'}
+              </button>
               <button onClick={() => setEditing(false)} className="border px-4 py-2 rounded-lg text-sm">Cancel</button>
             </div>
           </div>
@@ -93,18 +180,17 @@ export default function ProfilePage() {
               <div className="px-6 pb-6">
                 <div className="flex flex-col sm:flex-row sm:items-end gap-4 -mt-12">
                   <div className="w-24 h-24 rounded-full bg-blue-200 border-4 border-white flex items-center justify-center">
-                    <span className="text-2xl font-bold text-blue-700">{profile.name[0]}</span>
+                    <span className="text-2xl font-bold text-blue-700">{profile.name?.[0] || '?'}</span>
                   </div>
                   <div className="flex-1">
-                    <h1 className="text-2xl font-bold">{profile.name}</h1>
-                    <p className="text-gray-600 text-sm">{profile.headline}</p>
-                    <p className="text-sm text-gray-500 mt-1">{profile.location} · {profile.connections} connections</p>
+                    <h1 className="text-2xl font-bold">{profile.name || 'Add your name'}</h1>
+                    <p className="text-gray-600 text-sm">{profile.headline || 'Add a headline'}</p>
+                    <p className="text-sm text-gray-500 mt-1">{profile.location || 'Location not set'}</p>
                     <p className="text-xs text-red-600 mt-1">Proud member of Party of Parents</p>
                   </div>
-                  <div className="flex gap-2">
-                    <button onClick={() => setEditing(true)} className="bg-blue-600 text-white px-4 py-2 rounded-full text-sm font-medium">Edit Profile</button>
-                    <button className="border border-blue-300 text-blue-600 px-4 py-2 rounded-full text-sm">Message</button>
-                  </div>
+                  <button onClick={() => setEditing(true)} className="bg-blue-600 text-white px-4 py-2 rounded-full text-sm font-medium">
+                    {profile.name ? 'Edit Profile' : 'Create Profile'}
+                  </button>
                 </div>
               </div>
             </div>
@@ -112,49 +198,25 @@ export default function ProfilePage() {
             <div className="grid md:grid-cols-2 gap-4 mt-4">
               <div className="bg-white rounded-xl border p-4">
                 <h2 className="font-semibold mb-2">About</h2>
-                <p className="text-sm text-gray-700">{profile.about}</p>
+                <p className="text-sm text-gray-700">{profile.about || 'No about yet.'}</p>
               </div>
               <div className="bg-white rounded-xl border p-4">
                 <h2 className="font-semibold mb-2">Skills</h2>
                 <div className="flex flex-wrap gap-2">
-                  {profile.skills.map((s) => (
+                  {profile.skills.length ? profile.skills.map((s) => (
                     <span key={s} className="text-sm bg-blue-50 text-blue-700 px-3 py-1 rounded-full">{s}</span>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-4 mt-4">
-              <div className="bg-white rounded-xl border p-4">
-                <h2 className="font-semibold mb-3">Experience</h2>
-                {profile.experience.map((e, i) => (
-                  <div key={i} className="mb-3 last:mb-0">
-                    <p className="font-medium text-sm">{e.title}</p>
-                    <p className="text-xs text-gray-500">{e.org}</p>
-                    <p className="text-xs text-gray-400">{e.years}</p>
-                    <p className="text-sm text-gray-700 mt-1">{e.desc}</p>
-                  </div>
-                ))}
-              </div>
-              <div className="bg-white rounded-xl border p-4">
-                <h2 className="font-semibold mb-2">Interests</h2>
-                <div className="flex flex-wrap gap-2">
-                  {profile.interests.map((i) => (
-                    <span key={i} className="text-sm bg-gray-100 text-gray-700 px-3 py-1 rounded-full">{i}</span>
-                  ))}
+                  )) : <p className="text-sm text-gray-400">No skills added</p>}
                 </div>
               </div>
             </div>
 
             <div className="bg-white rounded-xl border p-4 mt-4">
-              <h2 className="font-semibold mb-3">Education</h2>
-              {profile.education.map((e, i) => (
-                <div key={i}>
-                  <p className="font-medium text-sm">{e.school}</p>
-                  <p className="text-sm text-gray-600">{e.degree}</p>
-                  <p className="text-xs text-gray-400">{e.years}</p>
-                </div>
-              ))}
+              <h2 className="font-semibold mb-2">Interests</h2>
+              <div className="flex flex-wrap gap-2">
+                {profile.interests.length ? profile.interests.map((i) => (
+                  <span key={i} className="text-sm bg-gray-100 text-gray-700 px-3 py-1 rounded-full">{i}</span>
+                )) : <p className="text-sm text-gray-400">No interests added</p>}
+              </div>
             </div>
           </>
         )}
