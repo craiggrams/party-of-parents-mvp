@@ -20,7 +20,7 @@ export default function NewGroupPage() {
           <div className="flex items-center gap-2">
             
               
-              <img src="/logo-sm.png" alt="" className="h-8" />
+              <img src="/logo-sm.png" alt="Party of Parents logo" className="h-8" />
             
             <span className="font-bold text-blue-900 hidden sm:inline">Party of Parents</span>
           </div>
