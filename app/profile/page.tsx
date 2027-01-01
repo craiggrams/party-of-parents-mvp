@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
 type Profile = {
@@ -10,6 +10,7 @@ type Profile = {
   about: string
   skills: string[]
   interests: string[]
+  avatarUrl: string | null
 }
 
 const empty: Profile = {
@@ -19,6 +20,7 @@ const empty: Profile = {
   about: '',
   skills: [],
   interests: [],
+  avatarUrl: null,
 }
 
 export default function ProfilePage() {
@@ -26,10 +28,12 @@ export default function ProfilePage() {
   const [editing, setEditing] = useState(false)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [uploading, setUploading] = useState(false)
   const [userId, setUserId] = useState<string | null>(null)
   const [profile, setProfile] = useState<Profile>(empty)
   const [form, setForm] = useState<Profile>(empty)
   const [error, setError] = useState<string | null>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     const load = async () => {
@@ -56,11 +60,12 @@ export default function ProfilePage() {
             about: data.about || '',
             skills: data.skills || [],
             interests: data.interests || [],
+            avatarUrl: data.avatar_url || null,
           }
           setProfile(p)
           setForm(p)
         }
-      } catch (e) {
+      } catch {
         setError('Could not load profile')
       } finally {
         setLoading(false)
@@ -85,16 +90,51 @@ export default function ProfilePage() {
           about: form.about,
           skills: form.skills,
           interests: form.interests,
+          avatar_url: form.avatarUrl,
           updated_at: new Date().toISOString(),
         })
 
       if (err) throw err
       setProfile(form)
       setEditing(false)
-    } catch (e) {
+    } catch {
       setError('Could not save profile')
     } finally {
       setSaving(false)
+    }
+  }
+
+  const uploadAvatar = async (file: File) => {
+    if (!userId) return
+    setUploading(true)
+    setError(null)
+    try {
+      const supabase = createClient()
+      const ext = file.name.split('.').pop()
+      const path = `${userId}/avatar.${ext}`
+
+      const { error: uploadErr } = await supabase.storage
+        .from('avatars')
+        .upload(path, file, { upsert: true })
+
+      if (uploadErr) throw uploadErr
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('avatars')
+        .getPublicUrl(path)
+
+      const url = `${publicUrl}?t=${Date.now()}`
+      setForm({ ...form, avatarUrl: url })
+
+      await supabase
+        .from('profiles')
+        .upsert({ id: userId, avatar_url: url })
+
+      setProfile({ ...profile, avatarUrl: url })
+    } catch {
+      setError('Could not upload avatar')
+    } finally {
+      setUploading(false)
     }
   }
 
@@ -110,6 +150,8 @@ export default function ProfilePage() {
       </div>
     )
   }
+
+  const avatar = profile.avatarUrl || form.avatarUrl
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -142,6 +184,31 @@ export default function ProfilePage() {
         {editing ? (
           <div className="bg-white rounded-xl border p-6 space-y-4">
             <h2 className="text-xl font-bold">Edit Profile</h2>
+            <div className="flex items-center gap-4">
+              {form.avatarUrl ? (
+                <img src={form.avatarUrl} alt="Avatar" className="w-16 h-16 rounded-full object-cover" />
+              ) : (
+                <div className="w-16 h-16 rounded-full bg-blue-200 flex items-center justify-center">
+                  <span className="text-xl font-bold text-blue-700">{form.name?.[0] || '?'}</span>
+                </div>
+              )}
+              <div>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => e.target.files?.[0] && uploadAvatar(e.target.files[0])}
+                />
+                <button
+                  onClick={() => fileRef.current?.click()}
+                  disabled={uploading}
+                  className="text-sm text-blue-600 hover:underline disabled:opacity-50"
+                >
+                  {uploading ? 'Uploading...' : 'Upload photo'}
+                </button>
+              </div>
+            </div>
             <div>
               <label className="block text-sm font-medium mb-1">Name</label>
               <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm" />
@@ -179,9 +246,13 @@ export default function ProfilePage() {
               <div className="h-32 bg-gradient-to-r from-blue-100 to-blue-50" />
               <div className="px-6 pb-6">
                 <div className="flex flex-col sm:flex-row sm:items-end gap-4 -mt-12">
-                  <div className="w-24 h-24 rounded-full bg-blue-200 border-4 border-white flex items-center justify-center">
-                    <span className="text-2xl font-bold text-blue-700">{profile.name?.[0] || '?'}</span>
-                  </div>
+                  {avatar ? (
+                    <img src={avatar} alt={`${profile.name} avatar`} className="w-24 h-24 rounded-full object-cover border-4 border-white" />
+                  ) : (
+                    <div className="w-24 h-24 rounded-full bg-blue-200 border-4 border-white flex items-center justify-center">
+                      <span className="text-2xl font-bold text-blue-700">{profile.name?.[0] || '?'}</span>
+                    </div>
+                  )}
                   <div className="flex-1">
                     <h1 className="text-2xl font-bold">{profile.name || 'Add your name'}</h1>
                     <p className="text-gray-600 text-sm">{profile.headline || 'Add a headline'}</p>
