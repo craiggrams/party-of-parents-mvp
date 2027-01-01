@@ -2,31 +2,21 @@
 
 import { useState } from 'react'
 
-const posts = [
-  {
-    name: 'Sarah Mitchell',
-    role: 'Parent · Portland, OR',
-    time: '2h',
-    content: 'Just spoke at our local school board meeting about updating classroom technology and supporting mental health resources. Our kids deserve schools that are equipped to help them thrive. Parents—your voice matters. Show up, speak up, and stay involved!',
-    tags: ['#ParentAdvocacy', '#SchoolBoard', '#ForOurKids'],
-    likes: 124,
-    comments: 23,
-  },
-  {
-    name: 'Michael Torres',
-    role: 'Educator · Elementary School Teacher · Austin, TX',
-    time: '5h',
-    content: 'Great turnout at last night’s PTA meeting! So inspiring to see parents and educators collaborating on reading support and after-school programs. Together, we can close gaps and open doors.',
-    tags: ['#PTA', '#Literacy', '#CommunityStrong'],
-    likes: 89,
-    comments: 17,
-  },
+const allPosts = [
+  { name: 'Sarah Mitchell', role: 'Parent · Portland, OR', time: '2h', content: 'Just spoke at our local school board meeting about updating classroom technology and supporting mental health resources. Our kids deserve schools that are equipped to help them thrive.', tags: ['#ParentAdvocacy', '#SchoolBoard'], likes: 124, comments: 23 },
+  { name: 'Michael Torres', role: 'Educator · Austin, TX', time: '5h', content: 'Great turnout at last night’s PTA meeting! So inspiring to see parents and educators collaborating on reading support and after-school programs.', tags: ['#PTA', '#Literacy'], likes: 89, comments: 17 },
+  { name: 'Lisa Chen', role: 'Parent · San Diego, CA', time: '8h', content: 'Sharing a great resource for parents navigating IEP meetings. Preparation makes all the difference. Happy to share my checklist.', tags: ['#IEP', '#SpecialEducation'], likes: 56, comments: 12 },
+  { name: 'James Wilson', role: 'School Board Member · Denver, CO', time: '12h', content: 'Reminder: our next public comment session is Thursday. Your voices shape the decisions we make for our students.', tags: ['#SchoolBoard', '#CivicEngagement'], likes: 201, comments: 34 },
+  { name: 'Amanda Rodriguez', role: 'Parent · Miami, FL', time: '1d', content: 'Organized a neighborhood book drive for our local elementary school. We collected over 300 books! Thank you to everyone who donated.', tags: ['#Community', '#Literacy'], likes: 167, comments: 28 },
+  { name: 'David Park', role: 'Educator · Seattle, WA', time: '1d', content: 'Looking for parent volunteers for our upcoming science fair. It’s a great way to see what our students are passionate about.', tags: ['#STEM', '#Volunteers'], likes: 43, comments: 9 },
 ]
 
+const PAGE_SIZE = 2
+
 const connections = [
-  { name: 'Jessica Lee', detail: 'Parent · Seattle, WA', mutual: 'Amanda R.' },
-  { name: 'David Anderson', detail: 'Parent · Denver, CO', mutual: 'Chris P.' },
-  { name: 'Priya Patel', detail: 'Educator · Chicago, IL', mutual: 'Lauren T.' },
+  { name: 'Jessica Lee', detail: 'Parent · Seattle, WA' },
+  { name: 'David Anderson', detail: 'Parent · Denver, CO' },
+  { name: 'Priya Patel', detail: 'Educator · Chicago, IL' },
 ]
 
 const events = [
@@ -37,6 +27,11 @@ const events = [
 
 export default function FeedPage() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [page, setPage] = useState(1)
+
+  const totalPages = Math.ceil(allPosts.length / PAGE_SIZE)
+  const visiblePosts = allPosts.slice(0, page * PAGE_SIZE)
+  const hasMore = page < totalPages
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -49,15 +44,9 @@ export default function FeedPage() {
             </picture>
             <span className="font-bold text-blue-900 hidden sm:inline">Party of Parents</span>
           </div>
-
           <div className="hidden md:block flex-1 max-w-md">
-            <input
-              type="search"
-              placeholder="Search for people, groups, posts..."
-              className="w-full bg-gray-100 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200"
-            />
+            <input type="search" placeholder="Search for people, groups, posts..." className="w-full bg-gray-100 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200" />
           </div>
-
           <nav className="hidden md:flex items-center gap-6 text-sm">
             <a href="/feed" className="text-red-600 font-medium border-b-2 border-red-600 pb-1">Home</a>
             <a href="/network" className="text-gray-600 hover:text-blue-900">Network</a>
@@ -65,14 +54,10 @@ export default function FeedPage() {
             <a href="/events" className="text-gray-600 hover:text-blue-900">Events</a>
             <a href="/profile" className="text-gray-600 hover:text-blue-900">My Page</a>
           </nav>
-
           <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden p-2" aria-label="Menu">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
           </button>
         </div>
-
         {menuOpen && (
           <nav className="md:hidden border-t bg-white px-4 py-2 space-y-1">
             <a href="/feed" className="block py-2 text-red-600 font-medium">Home</a>
@@ -104,10 +89,7 @@ export default function FeedPage() {
           <div className="bg-white rounded-xl border p-4">
             <div className="flex gap-3">
               <div className="w-10 h-10 rounded-full bg-blue-100 flex-shrink-0" />
-              <input
-                placeholder="What's on your mind?"
-                className="flex-1 bg-gray-50 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200"
-              />
+              <input placeholder="What's on your mind?" className="flex-1 bg-gray-50 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200" />
             </div>
             <div className="flex gap-4 mt-3 pt-3 border-t text-sm">
               <button className="flex-1 py-1.5 text-red-600 font-medium hover:bg-red-50 rounded">Share an update</button>
@@ -116,7 +98,7 @@ export default function FeedPage() {
             </div>
           </div>
 
-          {posts.map((post, i) => (
+          {visiblePosts.map((post, i) => (
             <article key={i} className="bg-white rounded-xl border p-4">
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-full bg-gray-200 flex-shrink-0" />
@@ -133,6 +115,20 @@ export default function FeedPage() {
               </div>
             </article>
           ))}
+
+          <div className="flex flex-col items-center gap-3 pt-2">
+            {hasMore ? (
+              <button
+                onClick={() => setPage(p => p + 1)}
+                className="px-6 py-2 bg-white border rounded-lg text-sm font-medium text-blue-900 hover:bg-gray-50"
+              >
+                Load more
+              </button>
+            ) : (
+              <p className="text-sm text-gray-400">You’ve reached the end</p>
+            )}
+            <p className="text-xs text-gray-400">Page {page} of {totalPages}</p>
+          </div>
         </main>
 
         <aside className="lg:col-span-3 space-y-4">
@@ -154,7 +150,6 @@ export default function FeedPage() {
               ))}
             </div>
           </div>
-
           <div className="bg-white rounded-xl border p-4">
             <div className="flex justify-between items-center mb-3">
               <h3 className="font-semibold text-sm">Upcoming local events</h3>
