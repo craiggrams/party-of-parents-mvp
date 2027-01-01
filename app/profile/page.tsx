@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { AvatarCropper } from '@/app/components/AvatarCropper'
 
 type Profile = {
   name: string
@@ -34,6 +35,7 @@ export default function ProfilePage() {
   const [form, setForm] = useState<Profile>(empty)
   const [error, setError] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
+  const [cropImage, setCropImage] = useState<string | null>(null)
 
   useEffect(() => {
     const load = async () => {
@@ -143,7 +145,14 @@ export default function ProfilePage() {
     setForm({ ...form, [field]: items })
   }
 
-  if (loading) {
+  
+  const handleCrop = async (blob: Blob) => {
+    setCropImage(null)
+    const file = new File([blob], 'avatar.jpg', { type: 'image/jpeg' })
+    await uploadAvatar(file)
+  }
+
+if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <p className="text-gray-500">Loading profile...</p>
@@ -180,6 +189,13 @@ export default function ProfilePage() {
 
       <div className="max-w-5xl mx-auto px-4 py-6">
         {error && <p className="text-red-600 text-sm mb-4">{error}</p>}
+        {cropImage && (
+          <AvatarCropper
+            image={cropImage}
+            onCrop={handleCrop}
+            onCancel={() => setCropImage(null)}
+          />
+        )}
 
         {editing ? (
           <div className="bg-white rounded-xl border p-6 space-y-4">
@@ -198,7 +214,14 @@ export default function ProfilePage() {
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) => e.target.files?.[0] && uploadAvatar(e.target.files[0])}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0]
+                    if (file) {
+                      const reader = new FileReader()
+                      reader.onload = () => setCropImage(reader.result as string)
+                      reader.readAsDataURL(file)
+                    }
+                  }}
                 />
                 <button
                   onClick={() => fileRef.current?.click()}
