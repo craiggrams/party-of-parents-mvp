@@ -1,14 +1,14 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback, memo } from 'react'
 
 const allPosts = [
-  { name: 'Sarah Mitchell', role: 'Parent · Portland, OR', time: '2h', content: 'Just spoke at our local school board meeting about updating classroom technology and supporting mental health resources. Our kids deserve schools that are equipped to help them thrive.', tags: ['#ParentAdvocacy', '#SchoolBoard'], likes: 124, comments: 23 },
-  { name: 'Michael Torres', role: 'Educator · Austin, TX', time: '5h', content: 'Great turnout at last night’s PTA meeting! So inspiring to see parents and educators collaborating on reading support and after-school programs.', tags: ['#PTA', '#Literacy'], likes: 89, comments: 17 },
-  { name: 'Lisa Chen', role: 'Parent · San Diego, CA', time: '8h', content: 'Sharing a great resource for parents navigating IEP meetings. Preparation makes all the difference. Happy to share my checklist.', tags: ['#IEP', '#SpecialEducation'], likes: 56, comments: 12 },
-  { name: 'James Wilson', role: 'School Board Member · Denver, CO', time: '12h', content: 'Reminder: our next public comment session is Thursday. Your voices shape the decisions we make for our students.', tags: ['#SchoolBoard', '#CivicEngagement'], likes: 201, comments: 34 },
-  { name: 'Amanda Rodriguez', role: 'Parent · Miami, FL', time: '1d', content: 'Organized a neighborhood book drive for our local elementary school. We collected over 300 books! Thank you to everyone who donated.', tags: ['#Community', '#Literacy'], likes: 167, comments: 28 },
-  { name: 'David Park', role: 'Educator · Seattle, WA', time: '1d', content: 'Looking for parent volunteers for our upcoming science fair. It’s a great way to see what our students are passionate about.', tags: ['#STEM', '#Volunteers'], likes: 43, comments: 9 },
+  { id: 1, name: 'Sarah Mitchell', role: 'Parent · Portland, OR', time: '2h', content: 'Just spoke at our local school board meeting about updating classroom technology and supporting mental health resources. Our kids deserve schools that are equipped to help them thrive.', tags: ['#ParentAdvocacy', '#SchoolBoard'], likes: 124, comments: 23 },
+  { id: 2, name: 'Michael Torres', role: 'Educator · Austin, TX', time: '5h', content: 'Great turnout at last night’s PTA meeting! So inspiring to see parents and educators collaborating on reading support and after-school programs.', tags: ['#PTA', '#Literacy'], likes: 89, comments: 17 },
+  { id: 3, name: 'Lisa Chen', role: 'Parent · San Diego, CA', time: '8h', content: 'Sharing a great resource for parents navigating IEP meetings. Preparation makes all the difference. Happy to share my checklist.', tags: ['#IEP', '#SpecialEducation'], likes: 56, comments: 12 },
+  { id: 4, name: 'James Wilson', role: 'School Board Member · Denver, CO', time: '12h', content: 'Reminder: our next public comment session is Thursday. Your voices shape the decisions we make for our students.', tags: ['#SchoolBoard', '#CivicEngagement'], likes: 201, comments: 34 },
+  { id: 5, name: 'Amanda Rodriguez', role: 'Parent · Miami, FL', time: '1d', content: 'Organized a neighborhood book drive for our local elementary school. We collected over 300 books! Thank you to everyone who donated.', tags: ['#Community', '#Literacy'], likes: 167, comments: 28 },
+  { id: 6, name: 'David Park', role: 'Educator · Seattle, WA', time: '1d', content: 'Looking for parent volunteers for our upcoming science fair. It’s a great way to see what our students are passionate about.', tags: ['#STEM', '#Volunteers'], likes: 43, comments: 9 },
 ]
 
 const PAGE_SIZE = 2
@@ -25,15 +25,51 @@ const events = [
   { date: 'JUN 02', title: 'Family & Educator Picnic', loc: 'Riverside Park · 11:00 AM' },
 ]
 
+type Post = typeof allPosts[number]
+
+const PostCard = memo(function PostCard({ post }: { post: Post }) {
+  return (
+    <article className="bg-white rounded-xl border p-4">
+      <div className="flex items-start gap-3">
+        <div className="w-10 h-10 rounded-full bg-gray-200 flex-shrink-0" />
+        <div className="flex-1 min-w-0">
+          <p className="font-semibold text-sm">{post.name}</p>
+          <p className="text-xs text-gray-500">{post.role} · {post.time}</p>
+        </div>
+      </div>
+      <p className="mt-3 text-sm text-gray-800 leading-relaxed">{post.content}</p>
+      <p className="mt-2 text-sm text-blue-600">{post.tags.join(' ')}</p>
+      <div className="mt-3 pt-3 border-t flex items-center gap-4 text-xs text-gray-500">
+        <span>{post.likes} likes</span>
+        <span>{post.comments} comments</span>
+      </div>
+    </article>
+  )
+})
+
 export default function FeedPage() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(false)
   const sentinelRef = useRef<HTMLDivElement>(null)
+  const loadingRef = useRef(false)
 
   const totalPages = Math.ceil(allPosts.length / PAGE_SIZE)
   const visiblePosts = allPosts.slice(0, page * PAGE_SIZE)
   const hasMore = page < totalPages
+
+  const loadMore = useCallback(() => {
+    if (loadingRef.current || page >= totalPages) return
+    loadingRef.current = true
+    setLoading(true)
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        setPage((p) => Math.min(p + 1, totalPages))
+        setLoading(false)
+        loadingRef.current = false
+      }, 300)
+    })
+  }, [page, totalPages])
 
   useEffect(() => {
     const sentinel = sentinelRef.current
@@ -41,20 +77,14 @@ export default function FeedPage() {
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && hasMore && !loading) {
-          setLoading(true)
-          setTimeout(() => {
-            setPage((p) => p + 1)
-            setLoading(false)
-          }, 400)
-        }
+        if (entries[0].isIntersecting) loadMore()
       },
-      { rootMargin: '200px' }
+      { rootMargin: '300px', threshold: 0 }
     )
 
     observer.observe(sentinel)
     return () => observer.disconnect()
-  }, [hasMore, loading])
+  }, [loadMore])
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -121,25 +151,11 @@ export default function FeedPage() {
             </div>
           </div>
 
-          {visiblePosts.map((post, i) => (
-            <article key={i} className="bg-white rounded-xl border p-4">
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-full bg-gray-200 flex-shrink-0" />
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm">{post.name}</p>
-                  <p className="text-xs text-gray-500">{post.role} · {post.time}</p>
-                </div>
-              </div>
-              <p className="mt-3 text-sm text-gray-800 leading-relaxed">{post.content}</p>
-              <p className="mt-2 text-sm text-blue-600">{post.tags.join(' ')}</p>
-              <div className="mt-3 pt-3 border-t flex items-center gap-4 text-xs text-gray-500">
-                <span>{post.likes} likes</span>
-                <span>{post.comments} comments</span>
-              </div>
-            </article>
+          {visiblePosts.map((post) => (
+            <PostCard key={post.id} post={post} />
           ))}
 
-          <div ref={sentinelRef} className="py-4 text-center text-sm text-gray-400">
+          <div ref={sentinelRef} className="py-4 text-center text-sm text-gray-400 h-12">
             {loading && <span>Loading more...</span>}
             {!hasMore && !loading && <span>You’ve reached the end</span>}
           </div>
