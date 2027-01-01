@@ -10,11 +10,7 @@ export default function HomePage() {
       <header className="border-b bg-white sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <picture>
-              <source srcSet="/logo-shield.webp" type="image/webp" />
-              <img src="/logo-shield.png" alt="Party of Parents" className="h-10 sm:h-11" />
-            </picture>
-            <span className="font-bold text-lg sm:text-xl text-blue-900 hidden sm:inline">Party of Parents</span>
+            <img src="/logo-sm.png" alt="Party of Parents" className="h-10 sm:h-11" />
           </div>
 
           <nav className="hidden md:flex gap-5 text-sm font-medium items-center">
@@ -54,10 +50,7 @@ export default function HomePage() {
       <section className="bg-gradient-to-b from-blue-50 to-white border-b">
         <div className="max-w-7xl mx-auto px-4 py-8 sm:py-10 flex flex-col md:flex-row items-center gap-6 md:gap-8">
           <div className="flex-1 text-center md:text-left">
-            <picture>
-              <source srcSet="/logo-banner.webp" type="image/webp" />
-              <img src="/logo-banner.png" alt="Party of Parents" className="h-12 sm:h-16 mb-4 sm:mb-6 mx-auto md:mx-0" />
-            </picture>
+            <img src="/logo.png" alt="Party of Parents" className="h-20 sm:h-24 mb-4 sm:mb-6 mx-auto md:mx-0" />
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-blue-900 mb-3 sm:mb-4">
               Empowered Parents.<br />Stronger Communities.
             </h1>
@@ -69,10 +62,7 @@ export default function HomePage() {
             </a>
           </div>
           <div className="flex-shrink-0">
-            <picture>
-              <source srcSet="/logo-shield.webp" type="image/webp" />
-              <img src="/logo-shield.png" alt="" className="h-32 sm:h-40 md:h-48" />
-            </picture>
+            <img src="/hero.jpg" alt="Families advocating for the next generation" className="w-full max-w-md rounded-xl shadow-lg" />
           </div>
         </div>
       </section>
@@ -97,10 +87,7 @@ export default function HomePage() {
       <footer className="border-t mt-8 sm:mt-12">
         <div className="max-w-7xl mx-auto px-4 py-5 sm:py-6 flex items-center justify-between text-sm text-gray-500">
           <div className="flex items-center gap-2">
-            <picture>
-              <source srcSet="/logo-shield.webp" type="image/webp" />
-              <img src="/logo-shield.png" alt="" className="h-5 sm:h-6" />
-            </picture>
+            <img src="/logo-sm.png" alt="" className="h-6" />
             <span>Party of Parents</span>
           </div>
           <span>v0.1.1</span>
