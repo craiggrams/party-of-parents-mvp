@@ -90,19 +90,19 @@ export default function FeedPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b sticky top-0 z-20">
+      <header role="banner" className="bg-white border-b sticky top-0 z-20">
         <div className="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             
               
-              <img src="/logo-sm.png" alt="Party of Parents logo" className="h-8" />
+              <img src="/logo-sm.png" loading="lazy" alt="Party of Parents logo" className="h-8" />
             
             <span className="font-bold text-blue-900 hidden sm:inline">Party of Parents</span>
           </div>
           <div className="hidden md:block flex-1 max-w-md">
             <input type="search" placeholder="Search for people, groups, posts..." className="w-full bg-gray-100 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200" />
           </div>
-          <nav className="hidden md:flex items-center gap-6 text-sm">
+          <nav aria-label="Main" className="hidden md:flex items-center gap-6 text-sm">
             <a href="/feed" className="text-red-600 font-medium border-b-2 border-red-600 pb-1">Home</a>
             <a href="/network" className="text-gray-600 hover:text-blue-900">Network</a>
             <a href="/groups" className="text-gray-600 hover:text-blue-900">Groups</a>
@@ -114,7 +114,7 @@ export default function FeedPage() {
           </button>
         </div>
         {menuOpen && (
-          <nav className="md:hidden border-t bg-white px-4 py-2 space-y-1">
+          <nav aria-label="Mobile" className="md:hidden border-t bg-white px-4 py-2 space-y-1">
             <a href="/feed" className="block py-2 text-red-600 font-medium">Home</a>
             <a href="/network" className="block py-2 text-gray-700">Network</a>
             <a href="/groups" className="block py-2 text-gray-700">Groups</a>
@@ -140,7 +140,7 @@ export default function FeedPage() {
           </div>
         </aside>
 
-        <main className="lg:col-span-6 space-y-4">
+        <main id="main-content" role="main" className="lg:col-span-6 space-y-4">
           <div className="bg-white rounded-xl border p-4">
             <div className="flex gap-3">
               <div className="w-10 h-10 rounded-full bg-blue-100 flex-shrink-0" />
