@@ -7,13 +7,13 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <header className="border-b bg-white sticky top-0 z-10">
+      <header role="banner" className="border-b bg-white sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img src="/logo-sm.png" alt="Party of Parents" className="h-10 sm:h-11" />
+            <img src="/logo-sm.png" loading="lazy" alt="Party of Parents" className="h-10 sm:h-11" />
           </div>
 
-          <nav className="hidden md:flex gap-5 text-sm font-medium items-center">
+          <nav aria-label="Main" className="hidden md:flex gap-5 text-sm font-medium items-center">
             <a href="/" className="text-blue-900">Home</a>
             <a href="/groups" className="text-gray-700 hover:text-blue-900">Groups</a>
             <a href="/civic" className="text-gray-700 hover:text-blue-900">Civic Intelligence</a>
@@ -37,7 +37,7 @@ export default function HomePage() {
         </div>
 
         {open && (
-          <nav className="md:hidden border-t bg-white px-4 py-3 space-y-1">
+          <nav aria-label="Mobile" className="md:hidden border-t bg-white px-4 py-3 space-y-1">
             <a href="/" className="block py-2.5 text-blue-900 font-medium">Home</a>
             <a href="/groups" className="block py-2.5 text-gray-700">Groups</a>
             <a href="/civic" className="block py-2.5 text-gray-700">Civic Intelligence</a>
@@ -50,7 +50,7 @@ export default function HomePage() {
       <section className="bg-gradient-to-b from-blue-50 to-white border-b">
         <div className="max-w-7xl mx-auto px-4 py-8 sm:py-10 flex flex-col md:flex-row items-center gap-6 md:gap-8">
           <div className="flex-1 text-center md:text-left">
-            <img src="/logo.png" alt="Party of Parents" className="h-20 sm:h-24 mb-4 sm:mb-6 mx-auto md:mx-0" />
+            <img src="/logo.png" loading="lazy" alt="Party of Parents" className="h-20 sm:h-24 mb-4 sm:mb-6 mx-auto md:mx-0" />
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-blue-900 mb-3 sm:mb-4">
               Empowered Parents.<br />Stronger Communities.
             </h1>
@@ -62,12 +62,12 @@ export default function HomePage() {
             </a>
           </div>
           <div className="flex-shrink-0">
-            <img src="/hero.jpg" alt="Families advocating for the next generation" className="w-full max-w-md rounded-xl shadow-lg" />
+            <img src="/hero.jpg" loading="eager" alt="Families advocating for the next generation" className="w-full max-w-md rounded-xl shadow-lg" />
           </div>
         </div>
       </section>
 
-      <main className="max-w-7xl mx-auto px-4 py-8 sm:py-12">
+      <main id="main-content" role="main" className="max-w-7xl mx-auto px-4 py-8 sm:py-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           <a href="/groups" className="p-5 sm:p-6 border rounded-xl hover:shadow-md hover:border-blue-200">
             <h2 className="text-lg sm:text-xl font-semibold text-blue-900 mb-2">Groups</h2>
@@ -84,10 +84,10 @@ export default function HomePage() {
         </div>
       </main>
 
-      <footer className="border-t mt-8 sm:mt-12">
+      <footer role="contentinfo" className="border-t mt-8 sm:mt-12">
         <div className="max-w-7xl mx-auto px-4 py-5 sm:py-6 flex items-center justify-between text-sm text-gray-500">
           <div className="flex items-center gap-2">
-            <img src="/logo-sm.png" alt="Party of Parents logo" className="h-6" />
+            <img src="/logo-sm.png" loading="lazy" alt="Party of Parents logo" className="h-6" />
             <span>Party of Parents</span>
           </div>
           <span>v0.1.1</span>
