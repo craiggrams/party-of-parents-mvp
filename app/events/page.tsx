@@ -13,16 +13,16 @@ export default function EventsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b sticky top-0 z-20">
+      <header role="banner" className="bg-white border-b sticky top-0 z-20">
         <div className="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             
               
-              <img src="/logo-sm.png" alt="Party of Parents logo" className="h-8" />
+              <img src="/logo-sm.png" loading="lazy" alt="Party of Parents logo" className="h-8" />
             
             <span className="font-bold text-blue-900 hidden sm:inline">Party of Parents</span>
           </div>
-          <nav className="hidden md:flex items-center gap-6 text-sm">
+          <nav aria-label="Main" className="hidden md:flex items-center gap-6 text-sm">
             <a href="/feed" className="text-gray-600 hover:text-blue-900">Home</a>
             <a href="/network" className="text-gray-600 hover:text-blue-900">Network</a>
             <a href="/groups" className="text-gray-600 hover:text-blue-900">Groups</a>
@@ -34,7 +34,7 @@ export default function EventsPage() {
           </button>
         </div>
         {menuOpen && (
-          <nav className="md:hidden border-t bg-white px-4 py-2 space-y-1">
+          <nav aria-label="Mobile" className="md:hidden border-t bg-white px-4 py-2 space-y-1">
             <a href="/feed" className="block py-2 text-gray-700">Home</a>
             <a href="/network" className="block py-2 text-gray-700">Network</a>
             <a href="/groups" className="block py-2 text-gray-700">Groups</a>
@@ -44,7 +44,7 @@ export default function EventsPage() {
         )}
       </header>
 
-      <main className="max-w-3xl mx-auto px-4 py-8">
+      <main id="main-content" role="main" className="max-w-3xl mx-auto px-4 py-8">
         <h1 className="text-2xl font-bold text-gray-900 mb-6">Events</h1>
         <div className="space-y-3">
           {events.map((e, i) => (
