@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import Image from 'next/image'
 import { createClient } from '@/lib/supabase/client'
 import { AvatarCropper } from '@/app/components/AvatarCropper'
 import { compressImage } from '@/lib/compress'
@@ -204,7 +205,7 @@ if (loading) {
             <h2 className="text-xl font-bold">Edit Profile</h2>
             <div className="flex items-center gap-4">
               {form.avatarUrl ? (
-                <img src={form.avatarUrl} alt="Avatar" className="w-16 h-16 rounded-full object-cover" />
+                <Image src={form.avatarUrl} alt="Avatar" width={64} height={64} className="w-16 h-16 rounded-full object-cover" />
               ) : (
                 <div className="w-16 h-16 rounded-full bg-blue-200 flex items-center justify-center">
                   <span className="text-xl font-bold text-blue-700">{form.name?.[0] || '?'}</span>
@@ -272,7 +273,7 @@ if (loading) {
               <div className="px-6 pb-6">
                 <div className="flex flex-col sm:flex-row sm:items-end gap-4 -mt-12">
                   {avatar ? (
-                    <img src={avatar} alt={`${profile.name} avatar`} className="w-24 h-24 rounded-full object-cover border-4 border-white" />
+                    <Image src={avatar} alt={`${profile.name} avatar`} width={96} height={96} className="w-24 h-24 rounded-full object-cover border-4 border-white" />
                   ) : (
                     <div className="w-24 h-24 rounded-full bg-blue-200 border-4 border-white flex items-center justify-center">
                       <span className="text-2xl font-bold text-blue-700">{profile.name?.[0] || '?'}</span>
