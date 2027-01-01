@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 const allPosts = [
   { name: 'Sarah Mitchell', role: 'Parent · Portland, OR', time: '2h', content: 'Just spoke at our local school board meeting about updating classroom technology and supporting mental health resources. Our kids deserve schools that are equipped to help them thrive.', tags: ['#ParentAdvocacy', '#SchoolBoard'], likes: 124, comments: 23 },
@@ -28,10 +28,33 @@ const events = [
 export default function FeedPage() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [page, setPage] = useState(1)
+  const [loading, setLoading] = useState(false)
+  const sentinelRef = useRef<HTMLDivElement>(null)
 
   const totalPages = Math.ceil(allPosts.length / PAGE_SIZE)
   const visiblePosts = allPosts.slice(0, page * PAGE_SIZE)
   const hasMore = page < totalPages
+
+  useEffect(() => {
+    const sentinel = sentinelRef.current
+    if (!sentinel) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasMore && !loading) {
+          setLoading(true)
+          setTimeout(() => {
+            setPage((p) => p + 1)
+            setLoading(false)
+          }, 400)
+        }
+      },
+      { rootMargin: '200px' }
+    )
+
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [hasMore, loading])
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -116,18 +139,9 @@ export default function FeedPage() {
             </article>
           ))}
 
-          <div className="flex flex-col items-center gap-3 pt-2">
-            {hasMore ? (
-              <button
-                onClick={() => setPage(p => p + 1)}
-                className="px-6 py-2 bg-white border rounded-lg text-sm font-medium text-blue-900 hover:bg-gray-50"
-              >
-                Load more
-              </button>
-            ) : (
-              <p className="text-sm text-gray-400">You’ve reached the end</p>
-            )}
-            <p className="text-xs text-gray-400">Page {page} of {totalPages}</p>
+          <div ref={sentinelRef} className="py-4 text-center text-sm text-gray-400">
+            {loading && <span>Loading more...</span>}
+            {!hasMore && !loading && <span>You’ve reached the end</span>}
           </div>
         </main>
 
