@@ -149,8 +149,8 @@ export default function ProfilePage() {
   
   const handleCrop = async (blob: Blob) => {
     setCropImage(null)
-    const compressed = await compressImage(blob, 400, 0.8)
-    const file = new File([compressed], 'avatar.jpg', { type: 'image/jpeg' })
+    const { blob: compressed, type, ext } = await compressImage(blob, 400, 0.8)
+    const file = new File([compressed], `avatar.${ext}`, { type })
     await uploadAvatar(file)
   }
 
