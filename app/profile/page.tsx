@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { AvatarCropper } from '@/app/components/AvatarCropper'
+import { compressImage } from '@/lib/compress'
 
 type Profile = {
   name: string
@@ -148,7 +149,8 @@ export default function ProfilePage() {
   
   const handleCrop = async (blob: Blob) => {
     setCropImage(null)
-    const file = new File([blob], 'avatar.jpg', { type: 'image/jpeg' })
+    const compressed = await compressImage(blob, 400, 0.8)
+    const file = new File([compressed], 'avatar.jpg', { type: 'image/jpeg' })
     await uploadAvatar(file)
   }
 
