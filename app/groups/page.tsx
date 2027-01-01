@@ -1,3 +1,5 @@
+export const revalidate = 60
+
 'use client'
 
 import { useState } from 'react'
@@ -97,7 +99,7 @@ export default function GroupsPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <h2 className="font-semibold text-gray-900 truncate">{g.name}</h2>
-                    <span className="inline-block mt-1 text-xs bg-blue-100 text-blue-700 px-+1.5 py-0.5 rounded">{g.tag}</span>
+                    <span className="inline-block mt-1 text-xs bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded">{g.tag}</span>
                     <p className="text-sm text-gray-600 mt-2">{g.desc}</p>
                   </div>
                 </div>

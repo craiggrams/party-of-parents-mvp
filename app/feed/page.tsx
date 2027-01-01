@@ -1,3 +1,5 @@
+export const revalidate = 30
+
 'use client'
 
 import { useState, useEffect, useRef, useCallback, memo } from 'react'
