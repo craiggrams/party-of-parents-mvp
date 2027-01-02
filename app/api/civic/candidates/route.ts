@@ -7,10 +7,12 @@ export async function GET(req: NextRequest) {
   const q = searchParams.get('q') || ''
   const state = searchParams.get('state') || ''
   const office = searchParams.get('office') || ''
+  const page = searchParams.get('page') || '1'
 
   const params = new URLSearchParams({
     api_key: FEC_KEY,
     per_page: '20',
+    page,
     sort: 'name',
   })
   if (q) params.set('q', q)
