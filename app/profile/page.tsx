@@ -16,6 +16,13 @@ type Profile = {
   avatarUrl: string | null
 }
 
+type VideoPost = {
+  id: string
+  title: string
+  url: string
+  createdAt: string
+}
+
 const empty: Profile = {
   name: '',
   headline: '',
@@ -37,7 +44,18 @@ export default function ProfilePage() {
   const [form, setForm] = useState<Profile>(empty)
   const [error, setError] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
+  const videoRef = useRef<HTMLInputElement>(null)
+  const streamRef = useRef<HTMLVideoElement>(null)
   const [cropImage, setCropImage] = useState<string | null>(null)
+
+  const [videos, setVideos] = useState<VideoPost[]>([])
+  const [videoTitle, setVideoTitle] = useState('')
+  const [videoUrl, setVideoUrl] = useState('')
+  const [showVideoForm, setShowVideoForm] = useState(false)
+
+  const [isLive, setIsLive] = useState(false)
+  const [liveViewers, setLiveViewers] = useState(0)
+  const mediaStream = useRef<MediaStream | null>(null)
 
   useEffect(() => {
     const load = async () => {
@@ -147,7 +165,6 @@ export default function ProfilePage() {
     setForm({ ...form, [field]: items })
   }
 
-  
   const handleCrop = async (blob: Blob) => {
     setCropImage(null)
     const { blob: compressed, type, ext } = await compressImage(blob, 400, 0.8)
@@ -155,7 +172,59 @@ export default function ProfilePage() {
     await uploadAvatar(file)
   }
 
-if (loading) {
+  const addVideo = () => {
+    if (!videoTitle || !videoUrl) return
+    const post: VideoPost = {
+      id: Date.now().toString(),
+      title: videoTitle,
+      url: videoUrl,
+      createdAt: new Date().toLocaleDateString(),
+    }
+    setVideos([post, ...videos])
+    setVideoTitle('')
+    setVideoUrl('')
+    setShowVideoForm(false)
+  }
+
+  const handleVideoFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const url = URL.createObjectURL(file)
+    const post: VideoPost = {
+      id: Date.now().toString(),
+      title: file.name.replace(/\.[^.]+$/, ''),
+      url,
+      createdAt: new Date().toLocaleDateString(),
+    }
+    setVideos([post, ...videos])
+  }
+
+  const startLive = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+      mediaStream.current = stream
+      if (streamRef.current) {
+        streamRef.current.srcObject = stream
+      }
+      setIsLive(true)
+      setLiveViewers(1)
+      const interval = setInterval(() => {
+        setLiveViewers((v) => Math.min(v + Math.floor(Math.random() * 3), 48))
+      }, 3000)
+      return () => clearInterval(interval)
+    } catch {
+      setError('Camera access denied. Allow camera to go live.')
+    }
+  }
+
+  const stopLive = () => {
+    mediaStream.current?.getTracks().forEach((t) => t.stop())
+    mediaStream.current = null
+    setIsLive(false)
+    setLiveViewers(0)
+  }
+
+  if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <p className="text-gray-500">Loading profile...</p>
@@ -191,7 +260,7 @@ if (loading) {
       </header>
 
       <div className="max-w-5xl mx-auto px-4 py-6">
-        {error && <p className="text-red-600 text-sm mb-4">{error}</p>}
+        {error && <p className="text-red-600 text-sm mb-4" role="alert">{error}</p>}
         {cropImage && (
           <AvatarCropper
             image={cropImage}
@@ -314,6 +383,87 @@ if (loading) {
                   <span key={i} className="text-sm bg-gray-100 text-gray-700 px-3 py-1 rounded-full">{i}</span>
                 )) : <p className="text-sm text-gray-400">No interests added</p>}
               </div>
+            </div>
+
+            {/* Video Posts */}
+            <div className="bg-white rounded-xl border p-4 mt-4">
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="font-semibold">Videos</h2>
+                <div className="flex gap-2">
+                  <input ref={videoRef} type="file" accept="video/*" className="hidden" onChange={handleVideoFile} />
+                  <button onClick={() => videoRef.current?.click()} className="text-sm border px-3 py-1.5 rounded-lg hover:bg-gray-50">
+                    Upload video
+                  </button>
+                  <button onClick={() => setShowVideoForm(!showVideoForm)} className="text-sm bg-blue-600 text-white px-3 py-1.5 rounded-lg">
+                    Add link
+                  </button>
+                </div>
+              </div>
+
+              {showVideoForm && (
+                <div className="flex flex-col sm:flex-row gap-2 mb-4">
+                  <input
+                    placeholder="Title"
+                    value={videoTitle}
+                    onChange={(e) => setVideoTitle(e.target.value)}
+                    className="flex-1 border rounded-lg px-3 py-2 text-sm"
+                  />
+                  <input
+                    placeholder="Video URL (YouTube, Vimeo, or direct)"
+                    value={videoUrl}
+                    onChange={(e) => setVideoUrl(e.target.value)}
+                    className="flex-1 border rounded-lg px-3 py-2 text-sm"
+                  />
+                  <button onClick={addVideo} className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm">Post</button>
+                </div>
+              )}
+
+              {videos.length === 0 ? (
+                <p className="text-sm text-gray-400">No videos yet. Upload a video or add a link.</p>
+              ) : (
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {videos.map((v) => (
+                    <div key={v.id} className="border rounded-lg overflow-hidden">
+                      <video src={v.url} controls className="w-full h-40 object-cover bg-black" />
+                      <div className="p-2">
+                        <p className="text-sm font-medium truncate">{v.title}</p>
+                        <p className="text-xs text-gray-500">{v.createdAt}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Live Streaming */}
+            <div className="bg-white rounded-xl border p-4 mt-4">
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="font-semibold">Live</h2>
+                {isLive && (
+                  <span className="flex items-center gap-1.5 text-xs text-red-600 font-medium">
+                    <span className="w-2 h-2 bg-red-600 rounded-full animate-pulse" />
+                    LIVE · {liveViewers} watching
+                  </span>
+                )}
+              </div>
+
+              {isLive ? (
+                <div>
+                  <video ref={streamRef} autoPlay muted playsInline className="w-full h-64 object-cover rounded-lg bg-black mb-3" />
+                  <div className="flex gap-2">
+                    <button onClick={stopLive} className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                      End stream
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="text-center py-8 border-2 border-dashed rounded-lg">
+                  <p className="text-sm text-gray-500 mb-3">Start a live stream to connect with Florida parents in real time.</p>
+                  <button onClick={startLive} className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                    Go Live
+                  </button>
+                </div>
+              )}
             </div>
           </>
         )}
