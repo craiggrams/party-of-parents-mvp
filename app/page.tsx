@@ -36,8 +36,9 @@ export default function HomePage() {
 
               <button
                 onClick={() => setOpen(!open)}
-                className="md:hidden p-2 rounded-lg hover:bg-gray-100"
+                className="md:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
                 aria-label="Menu"
+                aria-expanded={open}
               >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   {open ? (
@@ -49,20 +50,26 @@ export default function HomePage() {
               </button>
             </>
           ) : (
-            <a href="/login" className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-700">
+            <a href="/login" className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-700 transition-colors">
               Join / Sign In
             </a>
           )}
         </div>
 
-        {user && open && (
-          <nav aria-label="Mobile" className="md:hidden border-t bg-white px-4 py-3 space-y-1">
-            <a href="/feed" className="block py-2.5 text-blue-900 font-medium">Home</a>
-            <a href="/groups" className="block py-2.5 text-gray-700">Groups</a>
-            <a href="/civic" className="block py-2.5 text-gray-700">Civic Intelligence</a>
-            <a href="/events" className="block py-2.5 text-gray-700">Events</a>
-            <a href="/profile" className="block py-2.5 text-gray-700">My Page</a>
-          </nav>
+        {user && (
+          <div
+            className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${
+              open ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+            }`}
+          >
+            <nav aria-label="Mobile" className="border-t bg-white px-4 py-3 space-y-1">
+              <a href="/feed" className="block py-2.5 text-blue-900 font-medium">Home</a>
+              <a href="/groups" className="block py-2.5 text-gray-700">Groups</a>
+              <a href="/civic" className="block py-2.5 text-gray-700">Civic Intelligence</a>
+              <a href="/events" className="block py-2.5 text-gray-700">Events</a>
+              <a href="/profile" className="block py-2.5 text-gray-700">My Page</a>
+            </nav>
+          </div>
         )}
       </header>
 
@@ -76,7 +83,7 @@ export default function HomePage() {
             <p className="text-base sm:text-lg text-gray-600 mb-5 sm:mb-6 max-w-xl mx-auto md:mx-0">
               Connect, learn, and advocate for the next generation.
             </p>
-            <a href="/login" className="inline-block bg-red-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-red-700">
+            <a href="/login" className="inline-block bg-red-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-red-700 transition-colors">
               Join Party of Parents
             </a>
           </div>
