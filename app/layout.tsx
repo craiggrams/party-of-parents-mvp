@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
 import { WebVitals } from './web-vitals'
@@ -8,9 +8,17 @@ const inter = Inter({
   weight: ['400', '600', '700'],
   display: 'swap',
   preload: true,
+  adjustFontFallback: true,
 })
 
 const siteUrl = 'https://party-of-parents.vercel.app'
+
+export const viewport: Viewport = {
+  themeColor: '#1e3a8a',
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
+}
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -85,6 +93,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={inter.className}>
+      <head>
+        <link rel="preload" href="/hero.jpg" as="image" type="image/jpeg" />
+        <link rel="preload" href="/logo-sm.png" as="image" type="image/png" />
+      </head>
       <body>
         <a href="#main-content" className="skip-link">
           Skip to main content
