@@ -11,7 +11,7 @@ const allPosts = [
   { id: 6, name: 'David Park', role: 'Educator · Tallahassee, FL', time: '1d', content: 'Looking for parent volunteers for our science fair. A great way to see what Florida students are passionate about.', tags: ['#STEM', '#Volunteers'], likes: 58, comments: 11 },
 ]
 
-const PAGE_SIZE = 2
+const PAGE_SIZE = 4
 
 const connections = [
   { name: 'Jessica Lee', detail: 'Parent · Miami, FL' },
@@ -69,24 +69,24 @@ export default function FeedPage() {
         setPage((p) => Math.min(p + 1, totalPages))
         setLoading(false)
         loadingRef.current = false
-      }, 300)
+      }, 200)
     })
   }, [page, totalPages])
 
   useEffect(() => {
     const sentinel = sentinelRef.current
-    if (!sentinel) return
+    if (!sentinel || !hasMore) return
 
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) loadMore()
       },
-      { rootMargin: '300px', threshold: 0 }
+      { rootMargin: '200px', threshold: 0 }
     )
 
     observer.observe(sentinel)
     return () => observer.disconnect()
-  }, [loadMore])
+  }, [loadMore, hasMore])
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -150,10 +150,18 @@ export default function FeedPage() {
             <PostCard key={post.id} post={post} />
           ))}
 
-          <div ref={sentinelRef} className="py-4 text-center text-sm text-gray-400 h-12">
-            {loading && <span>Loading more...</span>}
-            {!hasMore && !loading && <span>You've reached the end</span>}
+          <div className="py-4 text-center">
+            {loading && <span className="text-sm text-gray-400">Loading more...</span>}
+            {hasMore && !loading && (
+              <button onClick={loadMore} className="text-sm text-blue-600 hover:underline">
+                Load more
+              </button>
+            )}
+            {!hasMore && !loading && (
+              <span className="text-sm text-gray-400">You've reached the end</span>
+            )}
           </div>
+          <div ref={sentinelRef} className="h-1" />
         </main>
 
         <aside className="lg:col-span-3 space-y-4">
