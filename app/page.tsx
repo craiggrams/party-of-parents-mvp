@@ -1,9 +1,20 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { createClient } from '@/lib/supabase/client'
 
 export default function HomePage() {
   const [open, setOpen] = useState(false)
+  const [user, setUser] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    const check = async () => {
+      const supabase = createClient()
+      const { data: { user } } = await supabase.auth.getUser()
+      setUser(!!user)
+    }
+    check()
+  }, [])
 
   return (
     <div className="min-h-screen bg-white">
@@ -13,36 +24,44 @@ export default function HomePage() {
             <img src="/logo-sm.png" loading="lazy" alt="Party of Parents" className="h-10 sm:h-11" />
           </div>
 
-          <nav aria-label="Main" className="hidden md:flex gap-5 text-sm font-medium items-center">
-            <a href="/" className="text-blue-900">Home</a>
-            <a href="/groups" className="text-gray-700 hover:text-blue-900">Groups</a>
-            <a href="/civic" className="text-gray-700 hover:text-blue-900">Civic Intelligence</a>
-            <a href="/events" className="text-gray-700 hover:text-blue-900">Events</a>
-            <a href="/login" className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700">Sign In</a>
-          </nav>
+          {user ? (
+            <>
+              <nav aria-label="Main" className="hidden md:flex gap-5 text-sm font-medium items-center">
+                <a href="/feed" className="text-blue-900">Home</a>
+                <a href="/groups" className="text-gray-700 hover:text-blue-900">Groups</a>
+                <a href="/civic" className="text-gray-700 hover:text-blue-900">Civic Intelligence</a>
+                <a href="/events" className="text-gray-700 hover:text-blue-900">Events</a>
+                <a href="/profile" className="text-gray-700 hover:text-blue-900">My Page</a>
+              </nav>
 
-          <button
-            onClick={() => setOpen(!open)}
-            className="md:hidden p-2 rounded-lg hover:bg-gray-100"
-            aria-label="Menu"
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              {open ? (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              )}
-            </svg>
-          </button>
+              <button
+                onClick={() => setOpen(!open)}
+                className="md:hidden p-2 rounded-lg hover:bg-gray-100"
+                aria-label="Menu"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  {open ? (
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  ) : (
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                  )}
+                </svg>
+              </button>
+            </>
+          ) : (
+            <a href="/login" className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-700">
+              Join / Sign In
+            </a>
+          )}
         </div>
 
-        {open && (
+        {user && open && (
           <nav aria-label="Mobile" className="md:hidden border-t bg-white px-4 py-3 space-y-1">
-            <a href="/" className="block py-2.5 text-blue-900 font-medium">Home</a>
+            <a href="/feed" className="block py-2.5 text-blue-900 font-medium">Home</a>
             <a href="/groups" className="block py-2.5 text-gray-700">Groups</a>
             <a href="/civic" className="block py-2.5 text-gray-700">Civic Intelligence</a>
             <a href="/events" className="block py-2.5 text-gray-700">Events</a>
-            <a href="/login" className="block mt-3 text-center bg-red-600 text-white py-2.5 rounded-lg font-medium">Sign In</a>
+            <a href="/profile" className="block py-2.5 text-gray-700">My Page</a>
           </nav>
         )}
       </header>
@@ -69,18 +88,21 @@ export default function HomePage() {
 
       <main id="main-content" role="main" className="max-w-7xl mx-auto px-4 py-8 sm:py-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-          <a href="/groups" className="p-5 sm:p-6 border rounded-xl hover:shadow-md hover:border-blue-200">
+          <div className="p-5 sm:p-6 border rounded-xl">
             <h2 className="text-lg sm:text-xl font-semibold text-blue-900 mb-2">Groups</h2>
             <p className="text-gray-600 text-sm sm:text-base">Join local and topic-based parent communities.</p>
-          </a>
-          <a href="/civic" className="p-5 sm:p-6 border rounded-xl hover:shadow-md hover:border-blue-200">
+            {!user && <p className="text-xs text-red-600 mt-2">Join to access</p>}
+          </div>
+          <div className="p-5 sm:p-6 border rounded-xl">
             <h2 className="text-lg sm:text-xl font-semibold text-blue-900 mb-2">Civic Intelligence</h2>
             <p className="text-gray-600 text-sm sm:text-base">Understand candidates and campaign finance.</p>
-          </a>
-          <a href="/events" className="p-5 sm:p-6 border rounded-xl hover:shadow-md hover:border-blue-200 sm:col-span-2 lg:col-span-1">
+            {!user && <p className="text-xs text-red-600 mt-2">Join to access</p>}
+          </div>
+          <div className="p-5 sm:p-6 border rounded-xl sm:col-span-2 lg:col-span-1">
             <h2 className="text-lg sm:text-xl font-semibold text-blue-900 mb-2">Events</h2>
             <p className="text-gray-600 text-sm sm:text-base">School board meetings, workshops, and more.</p>
-          </a>
+            {!user && <p className="text-xs text-red-600 mt-2">Join to access</p>}
+          </div>
         </div>
       </main>
 
