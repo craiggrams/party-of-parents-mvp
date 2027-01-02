@@ -33,7 +33,7 @@ export default function HomePage() {
               alt="Party of Parents logo"
               width={44}
               height={44}
-              priority
+              loading="lazy"
               placeholder="blur"
               blurDataURL={BLUR_LOGO}
               className="h-10 sm:h-11 w-auto"
@@ -97,7 +97,7 @@ export default function HomePage() {
               alt="Party of Parents shield logo with stars"
               width={200}
               height={96}
-              priority
+              loading="lazy"
               placeholder="blur"
               blurDataURL={BLUR_LOGO}
               className="h-16 sm:h-24 w-auto mb-3 sm:mb-6 mx-auto md:mx-0"
@@ -112,7 +112,7 @@ export default function HomePage() {
               Join Party of Parents
             </a>
           </div>
-          {/* Progressive blur-up while full image loads; aspect ratio prevents CLS */}
+          {/* LCP image: priority + eager. All other images lazy load. */}
           <div className="flex-shrink-0 w-full max-w-md aspect-[3/2] relative order-1 md:order-2">
             <Image
               src="/hero.jpg"
@@ -158,6 +158,7 @@ export default function HomePage() {
               alt=""
               width={24}
               height={24}
+              loading="lazy"
               className="h-6 w-auto"
               aria-hidden="true"
             />
