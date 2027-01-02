@@ -7,12 +7,75 @@ const inter = Inter({
   subsets: ['latin'],
   weight: ['400', '600', '700'],
   display: 'swap',
+  preload: true,
 })
 
+const siteUrl = 'https://party-of-parents.vercel.app'
+
 export const metadata: Metadata = {
-  title: 'Party of Parents — Florida',
-  description: 'Supporting Florida families. Connect, learn, and advocate for the next generation.',
-  icons: { icon: '/logo-sm.png' },
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: 'Party of Parents — Florida Parent Advocacy & Civic Engagement',
+    template: '%s | Party of Parents',
+  },
+  description:
+    'Party of Parents connects Florida families to advocate for education, school board transparency, child safety, and stronger communities. Join parent groups, track civic intelligence, and get involved.',
+  keywords: [
+    'Party of Parents',
+    'Florida parents',
+    'parent advocacy',
+    'school board',
+    'Florida education',
+    'civic engagement',
+    'parent groups',
+    'Miami-Dade',
+    'Broward',
+  ],
+  authors: [{ name: 'Party of Parents' }],
+  creator: 'Party of Parents',
+  publisher: 'Party of Parents',
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
+  alternates: {
+    canonical: siteUrl,
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: siteUrl,
+    siteName: 'Party of Parents',
+    title: 'Party of Parents — Supporting Florida Families',
+    description:
+      'Connect with Florida parents, track school board decisions, and advocate for the next generation.',
+    images: [
+      {
+        url: '/hero.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'Florida families advocating for the next generation with Party of Parents',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Party of Parents — Supporting Florida Families',
+    description:
+      'Connect with Florida parents, track school board decisions, and advocate for the next generation.',
+    images: ['/hero.jpg'],
+  },
+  icons: {
+    icon: '/logo-sm.png',
+    apple: '/logo-sm.png',
+  },
 }
 
 export default function RootLayout({
@@ -23,7 +86,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={inter.className}>
       <body>
-        <a href="#main-content" className="skip-link">Skip to main content</a>
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
         <WebVitals />
         {children}
       </body>
