@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Image from 'next/image'
 import { createClient } from '@/lib/supabase/client'
 
 export default function HomePage() {
@@ -21,7 +22,14 @@ export default function HomePage() {
       <header role="banner" className="border-b bg-white sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img src="/logo-sm.png" loading="lazy" alt="Party of Parents" className="h-10 sm:h-11" />
+            <Image
+              src="/logo-sm.png"
+              alt="Party of Parents logo"
+              width={44}
+              height={44}
+              priority
+              className="h-10 sm:h-11 w-auto"
+            />
           </div>
 
           {user ? (
@@ -40,7 +48,7 @@ export default function HomePage() {
                 aria-label="Menu"
                 aria-expanded={open}
               >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   {open ? (
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                   ) : (
@@ -73,11 +81,18 @@ export default function HomePage() {
         )}
       </header>
 
-      <section className="bg-gradient-to-b from-blue-50 to-white border-b">
+      <section className="bg-gradient-to-b from-blue-50 to-white border-b" aria-labelledby="hero-heading">
         <div className="max-w-7xl mx-auto px-4 py-8 sm:py-10 flex flex-col md:flex-row items-center gap-6 md:gap-8">
           <div className="flex-1 text-center md:text-left">
-            <img src="/logo.png" loading="lazy" alt="Party of Parents" className="h-20 sm:h-24 mb-4 sm:mb-6 mx-auto md:mx-0" />
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-blue-900 mb-3 sm:mb-4">
+            <Image
+              src="/logo.png"
+              alt="Party of Parents shield logo with stars"
+              width={200}
+              height={96}
+              priority
+              className="h-20 sm:h-24 w-auto mb-4 sm:mb-6 mx-auto md:mx-0"
+            />
+            <h1 id="hero-heading" className="text-3xl sm:text-4xl md:text-5xl font-bold text-blue-900 mb-3 sm:mb-4">
               Supporting Florida Families.<br />Stronger Communities.
             </h1>
             <p className="text-base sm:text-lg text-gray-600 mb-5 sm:mb-6 max-w-xl mx-auto md:mx-0">
@@ -87,36 +102,51 @@ export default function HomePage() {
               Join Party of Parents
             </a>
           </div>
-          <div className="flex-shrink-0">
-            <img src="/hero.jpg" loading="eager" alt="Florida families advocating for the next generation" className="w-full max-w-md rounded-xl shadow-lg" />
+          <div className="flex-shrink-0 w-full max-w-md">
+            <Image
+              src="/hero.jpg"
+              alt="Florida families standing together at the U.S. Capitol advocating for parental rights and education"
+              width={800}
+              height={533}
+              priority
+              sizes="(max-width: 768px) 100vw, 448px"
+              className="w-full h-auto rounded-xl shadow-lg"
+            />
           </div>
         </div>
       </section>
 
       <main id="main-content" role="main" className="max-w-7xl mx-auto px-4 py-8 sm:py-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-          <div className="p-5 sm:p-6 border rounded-xl">
+          <article className="p-5 sm:p-6 border rounded-xl">
             <h2 className="text-lg sm:text-xl font-semibold text-blue-900 mb-2">Florida Groups</h2>
             <p className="text-gray-600 text-sm sm:text-base">Join Miami-Dade, Broward, Orange, and Hillsborough parent communities.</p>
             {!user && <p className="text-xs text-red-600 mt-2">Join to access</p>}
-          </div>
-          <div className="p-5 sm:p-6 border rounded-xl">
+          </article>
+          <article className="p-5 sm:p-6 border rounded-xl">
             <h2 className="text-lg sm:text-xl font-semibold text-blue-900 mb-2">Civic Intelligence</h2>
             <p className="text-gray-600 text-sm sm:text-base">Track Florida candidates, Congress members, and campaign finance.</p>
             {!user && <p className="text-xs text-red-600 mt-2">Join to access</p>}
-          </div>
-          <div className="p-5 sm:p-6 border rounded-xl sm:col-span-2 lg:col-span-1">
+          </article>
+          <article className="p-5 sm:p-6 border rounded-xl sm:col-span-2 lg:col-span-1">
             <h2 className="text-lg sm:text-xl font-semibold text-blue-900 mb-2">Florida Events</h2>
             <p className="text-gray-600 text-sm sm:text-base">School board meetings, workshops, and parent gatherings statewide.</p>
             {!user && <p className="text-xs text-red-600 mt-2">Join to access</p>}
-          </div>
+          </article>
         </div>
       </main>
 
       <footer role="contentinfo" className="border-t mt-8 sm:mt-12">
         <div className="max-w-7xl mx-auto px-4 py-5 sm:py-6 flex items-center justify-between text-sm text-gray-500">
           <div className="flex items-center gap-2">
-            <img src="/logo-sm.png" loading="lazy" alt="Party of Parents logo" className="h-6" />
+            <Image
+              src="/logo-sm.png"
+              alt=""
+              width={24}
+              height={24}
+              className="h-6 w-auto"
+              aria-hidden="true"
+            />
             <span>Party of Parents · Florida</span>
           </div>
           <span>v0.2.0</span>
