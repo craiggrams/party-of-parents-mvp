@@ -53,7 +53,6 @@ export default function FeedPage() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(false)
-  const [showWelcome, setShowWelcome] = useState(true)
   const sentinelRef = useRef<HTMLDivElement>(null)
   const loadingRef = useRef(false)
 
@@ -132,25 +131,9 @@ export default function FeedPage() {
               <a href="/resources" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-50">Resources</a>
             </nav>
           </div>
-          <div className="bg-blue-50 rounded-xl p-4 text-sm">
-            <p className="font-semibold text-blue-900 mb-1">Stronger together. Better for Florida kids.</p>
-            <p className="text-gray-600 text-xs">Connecting Florida parents and educators to advocate, engage, and build brighter futures.</p>
-          </div>
         </aside>
 
         <main id="main-content" role="main" className="lg:col-span-6 space-y-4">
-          {showWelcome && (
-            <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-start justify-between gap-3">
-              <div>
-                <p className="font-semibold text-blue-900">Welcome to Party of Parents</p>
-                <p className="text-sm text-gray-700 mt-1">Connect with Florida families, join local groups, and stay informed on school board decisions.</p>
-              </div>
-              <button onClick={() => setShowWelcome(false)} className="text-gray-400 hover:text-gray-600" aria-label="Dismiss welcome">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-              </button>
-            </div>
-          )}
-
           <div className="bg-white rounded-xl border p-4">
             <div className="flex gap-3">
               <div className="w-10 h-10 rounded-full bg-blue-100 flex-shrink-0" />
