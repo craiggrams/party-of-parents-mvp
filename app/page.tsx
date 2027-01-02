@@ -104,15 +104,17 @@ export default function HomePage() {
               Join Party of Parents
             </a>
           </div>
-          <div className="flex-shrink-0 w-full max-w-md">
+          {/* CLS: reserved aspect ratio so layout doesn't shift while image loads */}
+          <div className="flex-shrink-0 w-full max-w-md aspect-[3/2] relative">
             <Image
               src="/hero.jpg"
               alt="Florida families standing together at the U.S. Capitol advocating for parental rights and education"
-              width={800}
-              height={533}
+              fill
               priority
+              fetchPriority="high"
               sizes="(max-width: 768px) 100vw, 448px"
-              className="w-full h-auto rounded-xl shadow-lg"
+              quality={75}
+              className="object-cover rounded-xl shadow-lg"
             />
           </div>
         </div>
