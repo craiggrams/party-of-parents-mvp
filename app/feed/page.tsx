@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef, useCallback, memo } from 'react'
+import { useState, useEffect, useRef, useCallback, memo, useTransition } from 'react'
 
 const allPosts = [
   { id: 1, name: 'Amanda Rodriguez', role: 'Parent · Miami, FL', time: '2h', content: 'Spoke at the Miami-Dade School Board meeting about classroom technology and mental health resources. Our kids deserve schools equipped to help them thrive.', tags: ['#ParentAdvocacy', '#SchoolBoard'], likes: 184, comments: 32 },
@@ -52,7 +52,7 @@ const PostCard = memo(function PostCard({ post }: { post: Post }) {
 export default function FeedPage() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [page, setPage] = useState(1)
-  const [loading, setLoading] = useState(false)
+  const [isPending, startTransition] = useTransition()
   const sentinelRef = useRef<HTMLDivElement>(null)
   const loadingRef = useRef(false)
 
@@ -63,13 +63,9 @@ export default function FeedPage() {
   const loadMore = useCallback(() => {
     if (loadingRef.current || page >= totalPages) return
     loadingRef.current = true
-    setLoading(true)
-    requestAnimationFrame(() => {
-      setTimeout(() => {
-        setPage((p) => Math.min(p + 1, totalPages))
-        setLoading(false)
-        loadingRef.current = false
-      }, 200)
+    startTransition(() => {
+      setPage((p) => Math.min(p + 1, totalPages))
+      loadingRef.current = false
     })
   }, [page, totalPages])
 
@@ -81,7 +77,7 @@ export default function FeedPage() {
       (entries) => {
         if (entries[0].isIntersecting) loadMore()
       },
-      { rootMargin: '200px', threshold: 0 }
+      { rootMargin: '400px', threshold: 0.1 }
     )
 
     observer.observe(sentinel)
@@ -151,13 +147,13 @@ export default function FeedPage() {
           ))}
 
           <div className="py-4 text-center">
-            {loading && <span className="text-sm text-gray-400">Loading more...</span>}
-            {hasMore && !loading && (
+            {isPending && <span className="text-sm text-gray-400">Loading more...</span>}
+            {hasMore && !isPending && (
               <button onClick={loadMore} className="text-sm text-blue-600 hover:underline">
                 Load more
               </button>
             )}
-            {!hasMore && !loading && (
+            {!hasMore && !isPending && (
               <span className="text-sm text-gray-400">You've reached the end</span>
             )}
           </div>
