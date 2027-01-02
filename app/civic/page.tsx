@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 
 type Candidate = {
   id: string
@@ -43,7 +43,7 @@ export default function CivicPage() {
   const [page, setPage] = useState(1)
   const [pagination, setPagination] = useState<Pagination | null>(null)
 
-  const searchCandidates = async (pageNum = 1) => {
+  const searchCandidates = useCallback(async (pageNum = 1) => {
     setLoading(true)
     setError('')
     try {
@@ -58,12 +58,19 @@ export default function CivicPage() {
         setCandidates(data.candidates || [])
         setPagination(data.pagination || null)
         setPage(pageNum)
+
+        // Prefetch next page
+        if (data.pagination?.pages > pageNum) {
+          const nextParams = new URLSearchParams(params)
+          nextParams.set('page', String(pageNum + 1))
+          fetch(`/api/civic/candidates?${nextParams}`).catch(() => {})
+        }
       }
     } catch {
       setError('Search failed. Check your connection and try again.')
     }
     setLoading(false)
-  }
+  }, [query, state])
 
   const loadMembers = async () => {
     setLoading(true)
@@ -85,7 +92,7 @@ export default function CivicPage() {
   useEffect(() => {
     if (tab === 'members') loadMembers()
     else searchCandidates(1)
-  }, [tab])
+  }, [tab, searchCandidates])
 
   return (
     <div className="min-h-screen bg-gray-50">
