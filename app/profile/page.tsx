@@ -52,6 +52,7 @@ export default function ProfilePage() {
   const [videoTitle, setVideoTitle] = useState('')
   const [videoUrl, setVideoUrl] = useState('')
   const [showVideoForm, setShowVideoForm] = useState(false)
+  const [uploadingVideo, setUploadingVideo] = useState(false)
 
   const [isLive, setIsLive] = useState(false)
   const [liveViewers, setLiveViewers] = useState(0)
@@ -86,6 +87,21 @@ export default function ProfilePage() {
           }
           setProfile(p)
           setForm(p)
+        }
+
+        const { data: videoData } = await supabase
+          .from('videos')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false })
+
+        if (videoData) {
+          setVideos(videoData.map((v) => ({
+            id: v.id,
+            title: v.title,
+            url: v.public_url || '',
+            createdAt: new Date(v.created_at).toLocaleDateString(),
+          })))
         }
       } catch {
         setError('Could not load profile')
@@ -172,31 +188,84 @@ export default function ProfilePage() {
     await uploadAvatar(file)
   }
 
-  const addVideo = () => {
-    if (!videoTitle || !videoUrl) return
-    const post: VideoPost = {
-      id: Date.now().toString(),
-      title: videoTitle,
-      url: videoUrl,
-      createdAt: new Date().toLocaleDateString(),
+  const addVideoLink = async () => {
+    if (!userId || !videoTitle || !videoUrl) return
+    setUploadingVideo(true)
+    setError(null)
+    try {
+      const supabase = createClient()
+      const { data, error: err } = await supabase
+        .from('videos')
+        .insert({
+          user_id: userId,
+          title: videoTitle,
+          storage_path: 'external',
+          public_url: videoUrl,
+        })
+        .select()
+        .single()
+
+      if (err) throw err
+      setVideos([{
+        id: data.id,
+        title: data.title,
+        url: data.public_url,
+        createdAt: new Date(data.created_at).toLocaleDateString(),
+      }, ...videos])
+      setVideoTitle('')
+      setVideoUrl('')
+      setShowVideoForm(false)
+    } catch {
+      setError('Could not save video')
+    } finally {
+      setUploadingVideo(false)
     }
-    setVideos([post, ...videos])
-    setVideoTitle('')
-    setVideoUrl('')
-    setShowVideoForm(false)
   }
 
-  const handleVideoFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleVideoFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (!file) return
-    const url = URL.createObjectURL(file)
-    const post: VideoPost = {
-      id: Date.now().toString(),
-      title: file.name.replace(/\.[^.]+$/, ''),
-      url,
-      createdAt: new Date().toLocaleDateString(),
+    if (!file || !userId) return
+    setUploadingVideo(true)
+    setError(null)
+    try {
+      const supabase = createClient()
+      const ext = file.name.split('.').pop()
+      const path = `${userId}/${Date.now()}.${ext}`
+
+      const { error: uploadErr } = await supabase.storage
+        .from('videos')
+        .upload(path, file)
+
+      if (uploadErr) throw uploadErr
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('videos')
+        .getPublicUrl(path)
+
+      const title = file.name.replace(/\.[^.]+$/, '')
+      const { data, error: err } = await supabase
+        .from('videos')
+        .insert({
+          user_id: userId,
+          title,
+          storage_path: path,
+          public_url: publicUrl,
+        })
+        .select()
+        .single()
+
+      if (err) throw err
+      setVideos([{
+        id: data.id,
+        title: data.title,
+        url: data.public_url,
+        createdAt: new Date(data.created_at).toLocaleDateString(),
+      }, ...videos])
+    } catch {
+      setError('Could not upload video')
+    } finally {
+      setUploadingVideo(false)
     }
-    setVideos([post, ...videos])
   }
 
   const startLive = async () => {
@@ -391,8 +460,8 @@ export default function ProfilePage() {
                 <h2 className="font-semibold">Videos</h2>
                 <div className="flex gap-2">
                   <input ref={videoRef} type="file" accept="video/*" className="hidden" onChange={handleVideoFile} />
-                  <button onClick={() => videoRef.current?.click()} className="text-sm border px-3 py-1.5 rounded-lg hover:bg-gray-50">
-                    Upload video
+                  <button onClick={() => videoRef.current?.click()} disabled={uploadingVideo} className="text-sm border px-3 py-1.5 rounded-lg hover:bg-gray-50 disabled:opacity-50">
+                    {uploadingVideo ? 'Uploading...' : 'Upload video'}
                   </button>
                   <button onClick={() => setShowVideoForm(!showVideoForm)} className="text-sm bg-blue-600 text-white px-3 py-1.5 rounded-lg">
                     Add link
@@ -414,7 +483,7 @@ export default function ProfilePage() {
                     onChange={(e) => setVideoUrl(e.target.value)}
                     className="flex-1 border rounded-lg px-3 py-2 text-sm"
                   />
-                  <button onClick={addVideo} className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm">Post</button>
+                  <button onClick={addVideoLink} disabled={uploadingVideo} className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm disabled:opacity-50">Post</button>
                 </div>
               )}
 
@@ -458,7 +527,6 @@ export default function ProfilePage() {
                 </div>
               ) : (
                 <div className="text-center py-8 border-2 border-dashed rounded-lg">
-                  <p className="text-sm text-gray-500 mb-3">Start a live stream to connect with Florida parents in real time.</p>
                   <button onClick={startLive} className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium">
                     Go Live
                   </button>
