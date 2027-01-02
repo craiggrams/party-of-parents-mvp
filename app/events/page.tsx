@@ -45,8 +45,7 @@ export default function EventsPage() {
       </header>
 
       <main id="main-content" role="main" className="max-w-3xl mx-auto px-4 py-8">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Florida Events</h1>
-        <p className="text-sm text-gray-600 mb-6">School board meetings, workshops, and parent gatherings across the state.</p>
+        <h1 className="text-2xl font-bold text-gray-900 mb-6">Florida Events</h1>
         <div className="space-y-3">
           {events.map((e, i) => (
             <div key={i} className="bg-white rounded-xl border p-4 flex items-center gap-4">
