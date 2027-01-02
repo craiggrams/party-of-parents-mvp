@@ -46,7 +46,7 @@ export default function HomePage() {
 
               <button
                 onClick={() => setOpen(!open)}
-                className="md:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
+                className="md:hidden p-3 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors"
                 aria-label="Menu"
                 aria-expanded={open}
               >
@@ -60,7 +60,7 @@ export default function HomePage() {
               </button>
             </>
           ) : (
-            <a href="/login" className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-700 transition-colors">
+            <a href="/login" className="bg-red-600 text-white px-4 py-2.5 min-h-[44px] inline-flex items-center rounded-lg text-sm font-medium hover:bg-red-700 transition-colors">
               Join / Sign In
             </a>
           )}
@@ -72,40 +72,40 @@ export default function HomePage() {
               open ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
             }`}
           >
-            <nav aria-label="Mobile" className="border-t bg-white px-4 py-3 space-y-1">
-              <a href="/feed" className="block py-2.5 text-blue-900 font-medium">Home</a>
-              <a href="/groups" className="block py-2.5 text-gray-700">Groups</a>
-              <a href="/civic" className="block py-2.5 text-gray-700">Civic Intelligence</a>
-              <a href="/events" className="block py-2.5 text-gray-700">Events</a>
-              <a href="/profile" className="block py-2.5 text-gray-700">My Page</a>
+            <nav aria-label="Mobile" className="border-t bg-white px-4 py-2 space-y-0.5">
+              <a href="/feed" className="block py-3 min-h-[44px] flex items-center text-blue-900 font-medium">Home</a>
+              <a href="/groups" className="block py-3 min-h-[44px] flex items-center text-gray-700">Groups</a>
+              <a href="/civic" className="block py-3 min-h-[44px] flex items-center text-gray-700">Civic Intelligence</a>
+              <a href="/events" className="block py-3 min-h-[44px] flex items-center text-gray-700">Events</a>
+              <a href="/profile" className="block py-3 min-h-[44px] flex items-center text-gray-700">My Page</a>
             </nav>
           </div>
         )}
       </header>
 
       <section className="bg-gradient-to-b from-blue-50 to-white border-b" aria-labelledby="hero-heading">
-        <div className="max-w-7xl mx-auto px-4 py-8 sm:py-10 flex flex-col md:flex-row items-center gap-6 md:gap-8">
-          <div className="flex-1 text-center md:text-left">
+        <div className="max-w-7xl mx-auto px-4 py-6 sm:py-10 flex flex-col md:flex-row items-center gap-5 md:gap-8">
+          <div className="flex-1 text-center md:text-left order-2 md:order-1">
             <Image
               src="/logo.png"
               alt="Party of Parents shield logo with stars"
               width={200}
               height={96}
               priority
-              className="h-20 sm:h-24 w-auto mb-4 sm:mb-6 mx-auto md:mx-0"
+              className="h-16 sm:h-24 w-auto mb-3 sm:mb-6 mx-auto md:mx-0"
             />
-            <h1 id="hero-heading" className="text-3xl sm:text-4xl md:text-5xl font-bold text-blue-900 mb-3 sm:mb-4">
+            <h1 id="hero-heading" className="text-2xl sm:text-4xl md:text-5xl font-bold text-blue-900 mb-3 leading-tight">
               Supporting Florida Families.<br />Stronger Communities.
             </h1>
-            <p className="text-base sm:text-lg text-gray-600 mb-5 sm:mb-6 max-w-xl mx-auto md:mx-0">
+            <p className="text-base text-gray-600 mb-5 max-w-xl mx-auto md:mx-0">
               Connect with Florida parents, track school board decisions, and advocate for the next generation.
             </p>
-            <a href="/login" className="inline-block bg-red-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-red-700 transition-colors">
+            <a href="/login" className="inline-flex items-center justify-center bg-red-600 text-white px-6 py-3 min-h-[48px] rounded-lg font-medium hover:bg-red-700 transition-colors w-full sm:w-auto">
               Join Party of Parents
             </a>
           </div>
-          {/* CLS: reserved aspect ratio so layout doesn't shift while image loads */}
-          <div className="flex-shrink-0 w-full max-w-md aspect-[3/2] relative">
+          {/* Mobile: image first for stronger visual; reserved aspect ratio prevents CLS */}
+          <div className="flex-shrink-0 w-full max-w-md aspect-[3/2] relative order-1 md:order-2">
             <Image
               src="/hero.jpg"
               alt="Florida families standing together at the U.S. Capitol advocating for parental rights and education"
@@ -113,35 +113,35 @@ export default function HomePage() {
               priority
               fetchPriority="high"
               sizes="(max-width: 768px) 100vw, 448px"
-              quality={75}
+              quality={70}
               className="object-cover rounded-xl shadow-lg"
             />
           </div>
         </div>
       </section>
 
-      <main id="main-content" role="main" className="max-w-7xl mx-auto px-4 py-8 sm:py-12">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-          <article className="p-5 sm:p-6 border rounded-xl">
-            <h2 className="text-lg sm:text-xl font-semibold text-blue-900 mb-2">Florida Groups</h2>
-            <p className="text-gray-600 text-sm sm:text-base">Join Miami-Dade, Broward, Orange, and Hillsborough parent communities.</p>
+      <main id="main-content" role="main" className="max-w-7xl mx-auto px-4 py-6 sm:py-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+          <article className="p-4 sm:p-6 border rounded-xl">
+            <h2 className="text-lg font-semibold text-blue-900 mb-2">Florida Groups</h2>
+            <p className="text-gray-600 text-sm">Join Miami-Dade, Broward, Orange, and Hillsborough parent communities.</p>
             {!user && <p className="text-xs text-red-600 mt-2">Join to access</p>}
           </article>
-          <article className="p-5 sm:p-6 border rounded-xl">
-            <h2 className="text-lg sm:text-xl font-semibold text-blue-900 mb-2">Civic Intelligence</h2>
-            <p className="text-gray-600 text-sm sm:text-base">Track Florida candidates, Congress members, and campaign finance.</p>
+          <article className="p-4 sm:p-6 border rounded-xl">
+            <h2 className="text-lg font-semibold text-blue-900 mb-2">Civic Intelligence</h2>
+            <p className="text-gray-600 text-sm">Track Florida candidates, Congress members, and campaign finance.</p>
             {!user && <p className="text-xs text-red-600 mt-2">Join to access</p>}
           </article>
-          <article className="p-5 sm:p-6 border rounded-xl sm:col-span-2 lg:col-span-1">
-            <h2 className="text-lg sm:text-xl font-semibold text-blue-900 mb-2">Florida Events</h2>
-            <p className="text-gray-600 text-sm sm:text-base">School board meetings, workshops, and parent gatherings statewide.</p>
+          <article className="p-4 sm:p-6 border rounded-xl sm:col-span-2 lg:col-span-1">
+            <h2 className="text-lg font-semibold text-blue-900 mb-2">Florida Events</h2>
+            <p className="text-gray-600 text-sm">School board meetings, workshops, and parent gatherings statewide.</p>
             {!user && <p className="text-xs text-red-600 mt-2">Join to access</p>}
           </article>
         </div>
       </main>
 
-      <footer role="contentinfo" className="border-t mt-8 sm:mt-12">
-        <div className="max-w-7xl mx-auto px-4 py-5 sm:py-6 flex items-center justify-between text-sm text-gray-500">
+      <footer role="contentinfo" className="border-t mt-6 sm:mt-12">
+        <div className="max-w-7xl mx-auto px-4 py-5 flex items-center justify-between text-sm text-gray-500">
           <div className="flex items-center gap-2">
             <Image
               src="/logo-sm.png"
