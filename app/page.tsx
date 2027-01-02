@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import { createClient } from '@/lib/supabase/client'
+import { JsonLd } from './page-jsonld'
 
 export default function HomePage() {
   const [open, setOpen] = useState(false)
@@ -19,6 +20,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-white">
+      <JsonLd />
       <header role="banner" className="border-b bg-white sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
