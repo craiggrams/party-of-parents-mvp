@@ -78,17 +78,17 @@ export default function HomePage() {
           <div className="flex-1 text-center md:text-left">
             <img src="/logo.png" loading="lazy" alt="Party of Parents" className="h-20 sm:h-24 mb-4 sm:mb-6 mx-auto md:mx-0" />
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-blue-900 mb-3 sm:mb-4">
-              Empowered Parents.<br />Stronger Communities.
+              Supporting Florida Families.<br />Stronger Communities.
             </h1>
             <p className="text-base sm:text-lg text-gray-600 mb-5 sm:mb-6 max-w-xl mx-auto md:mx-0">
-              Connect, learn, and advocate for the next generation.
+              Connect with Florida parents, track school board decisions, and advocate for the next generation.
             </p>
             <a href="/login" className="inline-block bg-red-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-red-700 transition-colors">
               Join Party of Parents
             </a>
           </div>
           <div className="flex-shrink-0">
-            <img src="/hero.jpg" loading="eager" alt="Families advocating for the next generation" className="w-full max-w-md rounded-xl shadow-lg" />
+            <img src="/hero.jpg" loading="eager" alt="Florida families advocating for the next generation" className="w-full max-w-md rounded-xl shadow-lg" />
           </div>
         </div>
       </section>
@@ -96,18 +96,18 @@ export default function HomePage() {
       <main id="main-content" role="main" className="max-w-7xl mx-auto px-4 py-8 sm:py-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           <div className="p-5 sm:p-6 border rounded-xl">
-            <h2 className="text-lg sm:text-xl font-semibold text-blue-900 mb-2">Groups</h2>
-            <p className="text-gray-600 text-sm sm:text-base">Join local and topic-based parent communities.</p>
+            <h2 className="text-lg sm:text-xl font-semibold text-blue-900 mb-2">Florida Groups</h2>
+            <p className="text-gray-600 text-sm sm:text-base">Join Miami-Dade, Broward, Orange, and Hillsborough parent communities.</p>
             {!user && <p className="text-xs text-red-600 mt-2">Join to access</p>}
           </div>
           <div className="p-5 sm:p-6 border rounded-xl">
             <h2 className="text-lg sm:text-xl font-semibold text-blue-900 mb-2">Civic Intelligence</h2>
-            <p className="text-gray-600 text-sm sm:text-base">Understand candidates and campaign finance.</p>
+            <p className="text-gray-600 text-sm sm:text-base">Track Florida candidates, Congress members, and campaign finance.</p>
             {!user && <p className="text-xs text-red-600 mt-2">Join to access</p>}
           </div>
           <div className="p-5 sm:p-6 border rounded-xl sm:col-span-2 lg:col-span-1">
-            <h2 className="text-lg sm:text-xl font-semibold text-blue-900 mb-2">Events</h2>
-            <p className="text-gray-600 text-sm sm:text-base">School board meetings, workshops, and more.</p>
+            <h2 className="text-lg sm:text-xl font-semibold text-blue-900 mb-2">Florida Events</h2>
+            <p className="text-gray-600 text-sm sm:text-base">School board meetings, workshops, and parent gatherings statewide.</p>
             {!user && <p className="text-xs text-red-600 mt-2">Join to access</p>}
           </div>
         </div>
@@ -117,9 +117,9 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 py-5 sm:py-6 flex items-center justify-between text-sm text-gray-500">
           <div className="flex items-center gap-2">
             <img src="/logo-sm.png" loading="lazy" alt="Party of Parents logo" className="h-6" />
-            <span>Party of Parents</span>
+            <span>Party of Parents · Florida</span>
           </div>
-          <span>v0.1.1</span>
+          <span>v0.2.0</span>
         </div>
       </footer>
     </div>
