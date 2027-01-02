@@ -3,12 +3,14 @@ import { Inter } from 'next/font/google'
 import './globals.css'
 import { WebVitals } from './web-vitals'
 
+// Variable font: one file covers 100–900, smaller than separate weights
 const inter = Inter({
   subsets: ['latin'],
-  weight: ['400', '600', '700'],
   display: 'swap',
   preload: true,
   adjustFontFallback: true,
+  fallback: ['system-ui', 'arial'],
+  variable: '--font-inter',
 })
 
 const siteUrl = 'https://party-of-parents.vercel.app'
@@ -92,7 +94,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={inter.className}>
+    <html lang="en" className={`${inter.variable} ${inter.className}`}>
       <head>
         <link rel="preload" href="/hero.jpg" as="image" type="image/jpeg" />
         <link rel="preload" href="/logo-sm.png" as="image" type="image/png" />
