@@ -63,10 +63,7 @@ export default function GroupsPage() {
 
         <main id="main-content" role="main" className="lg:col-span-9">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Florida Groups</h1>
-              <p className="text-sm text-gray-600 mt-1">Connect with parents and allies across Florida. Share ideas, stay informed, and take action together.</p>
-            </div>
+            <h1 className="text-2xl font-bold text-gray-900">Florida Groups</h1>
             <div className="flex gap-2">
               <a href="/groups/new" className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-700">+ Create Group</a>
               <a href="/groups?mine=1" className="border px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-50">Manage My Groups</a>
