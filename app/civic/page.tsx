@@ -25,6 +25,13 @@ type Member = {
   sourceUrl: string
 }
 
+type Pagination = {
+  page: number
+  pages: number
+  count: number
+  per_page: number
+}
+
 export default function CivicPage() {
   const [tab, setTab] = useState<'candidates' | 'members'>('candidates')
   const [query, setQuery] = useState('')
@@ -33,18 +40,25 @@ export default function CivicPage() {
   const [members, setMembers] = useState<Member[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [page, setPage] = useState(1)
+  const [pagination, setPagination] = useState<Pagination | null>(null)
 
-  const searchCandidates = async () => {
+  const searchCandidates = async (pageNum = 1) => {
     setLoading(true)
     setError('')
     try {
       const params = new URLSearchParams()
       if (query) params.set('q', query)
       if (state) params.set('state', state)
+      params.set('page', String(pageNum))
       const res = await fetch(`/api/civic/candidates?${params}`)
       const data = await res.json()
       if (data.error) setError('Unable to load candidates. Please try again.')
-      else setCandidates(data.candidates || [])
+      else {
+        setCandidates(data.candidates || [])
+        setPagination(data.pagination || null)
+        setPage(pageNum)
+      }
     } catch {
       setError('Search failed. Check your connection and try again.')
     }
@@ -70,7 +84,7 @@ export default function CivicPage() {
 
   useEffect(() => {
     if (tab === 'members') loadMembers()
-    else searchCandidates()
+    else searchCandidates(1)
   }, [tab])
 
   return (
@@ -121,7 +135,7 @@ export default function CivicPage() {
                 placeholder="Search Florida candidates..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && searchCandidates()}
+                onKeyDown={(e) => e.key === 'Enter' && searchCandidates(1)}
                 className="flex-1 border rounded-lg px-4 py-2 text-sm"
                 aria-label="Search candidates"
               />
@@ -134,7 +148,7 @@ export default function CivicPage() {
                 aria-label="State code"
               />
               <button
-                onClick={searchCandidates}
+                onClick={() => searchCandidates(1)}
                 disabled={loading}
                 className="bg-blue-900 text-white px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50 transition-colors"
               >
@@ -211,6 +225,28 @@ export default function CivicPage() {
             <div className="text-center py-12 text-gray-500">No Florida members loaded.</div>
           )}
         </div>
+
+        {tab === 'candidates' && pagination && pagination.pages > 1 && (
+          <div className="flex items-center justify-center gap-4 mt-6">
+            <button
+              onClick={() => searchCandidates(page - 1)}
+              disabled={page <= 1 || loading}
+              className="px-3 py-1.5 text-sm border rounded-lg disabled:opacity-40 hover:bg-gray-50"
+            >
+              Previous
+            </button>
+            <span className="text-sm text-gray-600">
+              Page {page} of {pagination.pages}
+            </span>
+            <button
+              onClick={() => searchCandidates(page + 1)}
+              disabled={page >= pagination.pages || loading}
+              className="px-3 py-1.5 text-sm border rounded-lg disabled:opacity-40 hover:bg-gray-50"
+            >
+              Next
+            </button>
+          </div>
+        )}
 
         <div className="mt-8 p-4 bg-blue-50 rounded-xl text-sm text-gray-700">
           <strong>Live sources:</strong> FEC candidate data (api.open.fec.gov), Congress.gov member directory.
