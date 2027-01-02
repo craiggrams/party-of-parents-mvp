@@ -3,10 +3,12 @@
 import { useState } from 'react'
 
 const groups = [
-  { name: 'Miami-Dade Parent Advocates', tag: 'Local', desc: 'Empowering parents to engage at the school board and county level.', members: '1,248', activity: '2h ago' },
-  { name: 'School Board Watch', tag: 'Education', desc: 'Monitoring school board actions, policies, and transparency.', members: '2,856', activity: '1h ago' },
-  { name: 'Rising Citizens Educators', tag: 'Civic Education', desc: 'Preparing the next generation of informed, engaged citizens.', members: '983', activity: '5h ago' },
-  { name: 'Family First Professionals', tag: 'Family Policy', desc: 'Balancing career and family while advocating for pro-family policies.', members: '1,562', activity: '1d ago' },
+  { name: 'Miami-Dade Parent Advocates', tag: 'Miami-Dade', desc: 'Empowering parents to engage at the school board and county level.', members: '1,248', activity: '2h ago' },
+  { name: 'Broward Family Coalition', tag: 'Broward', desc: 'Parents and educators working for stronger schools in Broward County.', members: '986', activity: '4h ago' },
+  { name: 'Orange County Education Watch', tag: 'Orange', desc: 'Tracking school board decisions and student outcomes in Central Florida.', members: '1,542', activity: '1h ago' },
+  { name: 'Hillsborough Parent Voices', tag: 'Hillsborough', desc: 'Connecting Tampa-area families to advocate for classroom resources.', members: '1,103', activity: '6h ago' },
+  { name: 'Florida School Board Watch', tag: 'Statewide', desc: 'Monitoring school board actions, policies, and transparency across Florida.', members: '3,214', activity: '30m ago' },
+  { name: 'Rising Citizens Florida', tag: 'Civic Education', desc: 'Preparing the next generation of informed, engaged Florida citizens.', members: '1,876', activity: '1d ago' },
 ]
 
 export default function GroupsPage() {
@@ -31,7 +33,7 @@ export default function GroupsPage() {
             <a href="/events" className="text-gray-600 hover:text-blue-900">Events</a>
             <a href="/profile" className="text-gray-600 hover:text-blue-900">My Page</a>
           </nav>
-          <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden p-2" aria-label="Menu">
+          <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden p-2" aria-label="Menu" aria-expanded={menuOpen}>
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
           </button>
         </div>
@@ -62,8 +64,8 @@ export default function GroupsPage() {
         <main id="main-content" role="main" className="lg:col-span-9">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Groups</h1>
-              <p className="text-sm text-gray-600 mt-1">Connect with other parents and allies. Share ideas, stay informed, and take action together.</p>
+              <h1 className="text-2xl font-bold text-gray-900">Florida Groups</h1>
+              <p className="text-sm text-gray-600 mt-1">Connect with parents and allies across Florida. Share ideas, stay informed, and take action together.</p>
             </div>
             <div className="flex gap-2">
               <a href="/groups/new" className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-700">+ Create Group</a>
@@ -73,9 +75,11 @@ export default function GroupsPage() {
 
           <div className="flex flex-wrap gap-2 mb-6">
             <select className="border rounded-lg px-3 py-2 text-sm bg-white">
-              <option>Location: All</option>
-              <option>Miami-Dade, FL</option>
-              <option>Austin, TX</option>
+              <option>Location: All Florida</option>
+              <option>Miami-Dade</option>
+              <option>Broward</option>
+              <option>Orange</option>
+              <option>Hillsborough</option>
             </select>
             <select className="border rounded-lg px-3 py-2 text-sm bg-white">
               <option>Topic: All</option>
@@ -103,7 +107,7 @@ export default function GroupsPage() {
                   <span>{g.activity}</span>
                   <button
                     onClick={() => toggleJoin(g.name)}
-                    className={`px-3 py-1.5 rounded-lg text-sm font-medium ${
+                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                       joined[g.name]
                         ? 'bg-gray-100 text-gray-700'
                         : 'border border-blue-300 text-blue-600 hover:bg-blue-50'
