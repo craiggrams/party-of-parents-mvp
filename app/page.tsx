@@ -5,6 +5,10 @@ import Image from 'next/image'
 import { createClient } from '@/lib/supabase/client'
 import { JsonLd } from './page-jsonld'
 
+// Tiny blurred placeholders for progressive loading (base64)
+const BLUR_HERO = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCwAA8A/9k='
+const BLUR_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
+
 export default function HomePage() {
   const [open, setOpen] = useState(false)
   const [user, setUser] = useState<boolean | null>(null)
@@ -30,6 +34,8 @@ export default function HomePage() {
               width={44}
               height={44}
               priority
+              placeholder="blur"
+              blurDataURL={BLUR_LOGO}
               className="h-10 sm:h-11 w-auto"
             />
           </div>
@@ -92,6 +98,8 @@ export default function HomePage() {
               width={200}
               height={96}
               priority
+              placeholder="blur"
+              blurDataURL={BLUR_LOGO}
               className="h-16 sm:h-24 w-auto mb-3 sm:mb-6 mx-auto md:mx-0"
             />
             <h1 id="hero-heading" className="text-2xl sm:text-4xl md:text-5xl font-bold text-blue-900 mb-3 leading-tight">
@@ -104,7 +112,7 @@ export default function HomePage() {
               Join Party of Parents
             </a>
           </div>
-          {/* Mobile: image first for stronger visual; reserved aspect ratio prevents CLS */}
+          {/* Progressive blur-up while full image loads; aspect ratio prevents CLS */}
           <div className="flex-shrink-0 w-full max-w-md aspect-[3/2] relative order-1 md:order-2">
             <Image
               src="/hero.jpg"
@@ -114,6 +122,8 @@ export default function HomePage() {
               fetchPriority="high"
               sizes="(max-width: 768px) 100vw, 448px"
               quality={70}
+              placeholder="blur"
+              blurDataURL={BLUR_HERO}
               className="object-cover rounded-xl shadow-lg"
             />
           </div>
